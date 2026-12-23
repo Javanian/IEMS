@@ -1,4 +1,5 @@
-const { Pool, types } = require('pg');
+const { types } = require('pg');
+const { createPool } = require('./config/pgPool');
 require('./config/loadEnv');
 const { resolveTimezone } = require('./config/timezone');
 
@@ -23,7 +24,7 @@ if (!usesPgbouncer) {
   );
 }
 
-const pool = new Pool({
+const pool = createPool({
   user: process.env.DB_USER,
   host: dbHost,
   database: process.env.DB_NAME,

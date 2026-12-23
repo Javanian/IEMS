@@ -1,4 +1,5 @@
-const { Pool, types } = require('pg');
+const { types } = require('pg');
+const { createPool } = require('../config/pgPool');
 require('../config/loadEnv');
 const { resolveTimezone } = require('../config/timezone');
 
@@ -14,7 +15,7 @@ const INTERVAL_MS = Number.parseInt(
 const RUN_ONCE = process.env.EWS_ROSTER_JOB_RUN_ONCE === '1';
 const TZ = resolveTimezone();
 
-const pool = new Pool({
+const pool = createPool({
   host: process.env.DB_HOST,
   port: Number.parseInt(process.env.DB_PORT || '5432', 10),
   database: process.env.DB_NAME,

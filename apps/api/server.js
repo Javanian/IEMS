@@ -26,7 +26,8 @@ console.log('Plant ID:', process.env.PLANT_CODE);
 console.log('Port:', process.env.PORT || 3001);
 console.log('================================');
 
-const { Pool, types } = require('pg');
+const { types } = require('pg');
+const { createPool } = require('./config/pgPool');
 
 types.setTypeParser(1082, (str) => str);
 types.setTypeParser(1114, (str) => str);
@@ -66,7 +67,7 @@ function createPgPool({
     );
   }
 
-  return new Pool({
+  return createPool({
     host,
     port: parseInt(port, 10) || 5432,
     database: process.env.DB_NAME,
