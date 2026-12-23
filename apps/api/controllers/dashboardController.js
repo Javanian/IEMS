@@ -2,6 +2,7 @@ const pool = global.pool || require("../db");
 const sapPool = require("../dbStaging");
 const { resolveTimezone } = require("../config/timezone");
 const { classifySapError } = require("../utils/sapErrorClassifier");
+const { localDate } = require("../utils/localDate");
 const ExcelJS = require("exceljs");
 
 // Timezone comes from the root .env (TIMEZONE). Never hardcode it here: the daily buckets
@@ -671,7 +672,7 @@ const DISPLAY_EXCLUDE_SQL = "m.statusid NOT IN (0, 3, 4)";
 
 function clampDateRange(fromRaw, toRaw, defaultDays = 7, maxDays = 62) {
   const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ""));
-  let to = isDate(toRaw) ? new Date(`${toRaw}T00:00:00Z`) : new Date();
+  let to = new Date(`${isDate(toRaw) ? toRaw : localDate()}T00:00:00Z`);
   let from = isDate(fromRaw) ? new Date(`${fromRaw}T00:00:00Z`) : null;
   const day = 86400000;
   if (!from) from = new Date(to.getTime() - (defaultDays - 1) * day);

@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const ExcelJS = require('exceljs');
 const { v4: uuidv4 } = require('uuid');
+const { localDate } = require('../utils/localDate');
 
 const SOW_HISTORY_COLUMNS = `
   idsow,
@@ -4081,7 +4082,7 @@ exports.downloadSowStandard = async (req, res) => {
       });
     }
 
-    const date = new Date().toISOString().slice(0, 10);
+    const date = localDate();
     const filename = search && search.trim() ? `standard_sow_${search.trim().replace(/[^\w.-]+/g, "_")}_${date}.xlsx` : `standard_sow_${date}.xlsx`;
     res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
