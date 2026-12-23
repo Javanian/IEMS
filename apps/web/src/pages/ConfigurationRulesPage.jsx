@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { authHeaders } from '../rbac';
 import { sidebarItems, HUB_HIDDEN_MENUS_KEY, getHiddenHubMenus } from '../config/hubSidebarItems';
+import { localDate } from '../utils/localDate';
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
 
@@ -194,7 +195,7 @@ export default function ConfigurationRulesPage() {
   const [rebuilding, setRebuilding] = useState(false);
   const [maxRules, setMaxRules] = useState({ va: MAX_RECORD_DEFAULT, nnva: MAX_RECORD_DEFAULT, nva: MAX_RECORD_DEFAULT });
   const [windows, setWindows] = useState([]);
-  const [rebuildDate, setRebuildDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [rebuildDate, setRebuildDate] = useState(() => localDate());
   const [hiddenMenus, setHiddenMenus] = useState(() => getHiddenHubMenus());
   const [fake, setFake] = useState(() => loadFakeSettings());
   const [catalog, setCatalog] = useState({ mch: [], timesheet: [] });
@@ -635,7 +636,7 @@ export default function ConfigurationRulesPage() {
                   <input
                     type="date"
                     value={rebuildDate}
-                    max={new Date().toISOString().slice(0, 10)}
+                    max={localDate()}
                     onChange={(e) => setRebuildDate(e.target.value)}
                     className="h-9 flex-1 rounded-lg border border-slate-400 bg-white px-2.5 text-xs font-bold text-slate-700"
                   />

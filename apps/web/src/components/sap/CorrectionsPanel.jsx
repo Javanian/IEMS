@@ -10,6 +10,7 @@ import {
   Send,
   Wrench,
 } from 'lucide-react';
+import { localDate } from '../../utils/localDate';
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
 
@@ -39,7 +40,7 @@ const fmtDate = (v) => {
 };
 
 export default function CorrectionsPanel() {
-  const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const today = useMemo(() => localDate(), []);
   const [status, setStatus] = useState('PENDING');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');

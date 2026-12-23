@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useCan } from '../../rbac';
+import { localDate } from '../../utils/localDate';
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 const GROUP_LIMIT = 20;
@@ -2005,7 +2006,7 @@ const SowStandardListPage = () => {
       const a = document.createElement('a');
       const url = URL.createObjectURL(blob);
       a.href = url;
-      const date = new Date().toISOString().slice(0, 10);
+      const date = localDate();
       const slug = search.trim() ? `_${search.trim().replace(/[^\w.-]+/g, '_')}` : '';
       a.download = `standard_sow${slug}_${date}.xlsx`;
       document.body.appendChild(a);

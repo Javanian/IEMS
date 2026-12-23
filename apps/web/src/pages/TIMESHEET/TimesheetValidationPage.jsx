@@ -17,6 +17,7 @@ import {
   ChevronRight,
   Layers3,
 } from 'lucide-react';
+import { localDate } from '../../utils/localDate';
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
 
@@ -636,8 +637,7 @@ const TimesheetValidationPage = () => {
     const now = new Date();
     const ago = new Date(now);
     ago.setDate(ago.getDate() - 30);
-    const fmt = (d) => d.toISOString().split('T')[0];
-    return { start: fmt(ago), end: fmt(now) };
+    return { start: localDate(ago), end: localDate(now) };
   }, [startDate, endDate]);
 
   const loadGroupRecords = useCallback(
