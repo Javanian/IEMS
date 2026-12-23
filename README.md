@@ -233,7 +233,7 @@ The ETL and SAP workers read their settings from the variables in `.env.example`
 
 Changes made on the office pages need a login and a role that allows them ([role table](apps/api/rbac/permissionMatrix.js)). Terminals and wall screens keep working without a login; what they may write is listed in [manifest.js](apps/api/rbac/manifest.js). If the plant has run without this check, turn it on in two steps:
 
-1. Set `AUTH_SESSION_SECRET` and `RBAC_ENFORCE=0` in `.env`. Nothing is refused yet. For every write it would refuse, the API logs a line with `[RBAC] would-deny`.
+1. Set `AUTH_SESSION_SECRET` and `RBAC_ENFORCE=0` in `.env`. After the update everyone has to log in again once. Nothing is refused yet. For every write it would refuse, the API logs a line with `[RBAC] would-deny`.
 2. Read those lines for a few working days. `no login` means someone has to start logging in before they save. The other lines name a user and a role: give that user the permission on the Manage Users page if they need it. Then set `RBAC_ENFORCE=1`.
 
 A client outside the web app, such as an MS Project macro, has to log in with `POST /auth/login` and send the `iems_session` cookie with every request.

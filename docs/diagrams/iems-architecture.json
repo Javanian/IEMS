@@ -9,7 +9,7 @@
     "repository": {
       "url": "git@github.com:Javanian/IEMS.git",
       "link_mode": "local-only",
-      "revision": "172ea7242ceb8cb19a3dd719e943e5524b7d0e71"
+      "revision": "54e214d60c2850016ad9a91ee45e3818a2cac226"
     }
   },
   "components": [
@@ -61,7 +61,7 @@
       "id": "web",
       "type": "frontend",
       "label": "React PWA",
-      "sublabel": "offline-first web app",
+      "sublabel": "installable web app",
       "pos": [
         260,
         120
@@ -100,8 +100,8 @@
       "sources": [
         {
           "path": "apps/api/server.js",
-          "line": 244,
-          "end_line": 244,
+          "line": 247,
+          "end_line": 247,
           "label": "listen"
         },
         {
@@ -524,7 +524,7 @@
       "title": "Per plant",
       "items": [
         "Each plant runs its own Compose stack on the factory LAN",
-        "Fonts and assets are bundled, so the app works offline"
+        "Fonts and assets are bundled, so the app needs no internet access"
       ]
     },
     {
