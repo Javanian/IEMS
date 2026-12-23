@@ -1,7 +1,15 @@
+import { purchasedReadContext, purchasedReconciliation } from './purchased-fulfillment.mjs';
+import { preparePurchasedFinancial, recordPurchasedFinancial, purchasedFinancialReplay, validatePurchasedShipment, validatePurchasedInvoice, validatePurchasedPayment } from './purchased-financial.mjs';
+import { requireUnboundSalesOrder } from './quote-catalog.mjs';
 import { randomUUID, createHash } from 'node:crypto';
 import { resolveScopeAliases } from '../../../packages/tenant-foundation/index.mjs';
 import { fixtureVat, fixtureTax, taxAmounts } from './fixture-tax.mjs';
 import { requireEligibleReceipt } from './stock-holds.mjs';
+import { freezeShipmentGenealogy } from './genealogy.mjs';
+import { freezeShipmentInstallation } from './component-installation.mjs';
+import { requireQuantityOnlyReceipt } from './serial-custody.mjs';
+import { requireLegacyReceipt } from './receipt-origin.mjs';
+import { businessNow } from './business-clock.mjs';
 
 const verbs = ['read', 'ship', 'invoice', 'pay'];
 export const fulfillmentActions = verbs.map(v => `fulfillment.${v}`);
@@ -58,33 +66,57 @@ export function installFulfillment(app, runtime, { fail, guard, id, fields }) {
       try { return await session.withTransaction(async () => {
         await guard(runtime, req, session, req.fulfillmentAction);
         const prior = await c('fulfillmentKeys').findOne({ ...req.filter, key }, { session });
-        if (prior) { if (prior.payloadHash !== payloadHash) fail(409, 'IDEMPOTENCY_CONFLICT'); return prior.result; }
+        if (prior && prior.payloadHash !== payloadHash) fail(409, 'IDEMPOTENCY_CONFLICT');
+        const purchased = await preparePurchasedFinancial(runtime.db, req.filter, kind, req.body, session, Boolean(prior));
+        if (!purchased) {
+          if (req.body.salesOrderId) await requireUnboundSalesOrder(runtime.db, req.filter, await find('salesOrders', req, req.body.salesOrderId, session), session);
+          if (kind === 'payment.recorded') for (const allocation of req.body.allocations) {
+            const invoice = await c('fulfillmentInvoices').findOne({ ...req.filter, _id: allocation.invoiceId }, { session });
+            if (invoice) await requireUnboundSalesOrder(runtime.db, req.filter, await find('salesOrders', req, invoice.salesOrderId, session), session);
+          }
+        }
+        if (prior) { await purchasedFinancialReplay(runtime.db, req.filter, kind, prior, session, Boolean(purchased)); return prior.result; }
+        if (await c('purchasedFulfillmentKeys').findOne({ ...req.filter, key }, { session })) fail(409, 'IDEMPOTENCY_CONFLICT');
         const result = await effect(session);
+        const purchasedProofHash = await recordPurchasedFinancial(runtime.db, req.filter, kind, req.body, result, purchased, req.scope.userId, session);
         const event = { ...req.filter, kind, subjectId: result._id, version: result.version, userId: req.scope.userId, occurredAt: new Date() };
         await c('fulfillmentAudit').insertOne({ _id: randomUUID(), ...event }, { session });
         await c('fulfillmentOutbox').insertOne({ _id: randomUUID(), ...event, state: 'PENDING' }, { session });
-        await c('fulfillmentKeys').insertOne({ ...base(req), key, payloadHash, result }, { session });
+        await c('fulfillmentKeys').insertOne({ ...base(req), key, payloadHash, result, ...(purchasedProofHash ? { purchasedProofHash } : {}), ...(result.sourceReceiptIds ? { sourceReceiptIds: result.sourceReceiptIds, salesOrderId: result.salesOrderId } : {}) }, { session });
         return result;
       }, { readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' }, readPreference: 'primary' }); }
       catch (error) { if (error?.code === 11000 && attempt < 4) continue; throw error; }
       finally { await session.endSession(); }
     }
   };
+  const read = async effect => { const session = runtime.client.startSession(); try { return await session.withTransaction(() => effect(session), { readConcern: { level: 'snapshot' }, readPreference: 'primary' }); } finally { await session.endSession(); } };
+  const verifyRead = async (name, req, row, session) => {
+    if (name === 'fulfillmentShipments') await validatePurchasedShipment(runtime.db, req.filter, row._id, session);
+    else if (name === 'fulfillmentInvoices') await validatePurchasedInvoice(runtime.db, req.filter, row._id, session);
+    else await validatePurchasedPayment(runtime.db, req.filter, row._id, session);
+    return row;
+  };
   for (const [path, name] of [['shipments', 'fulfillmentShipments'], ['invoices', 'fulfillmentInvoices'], ['payments', 'fulfillmentPayments']]) {
     app.get(`/api/fulfillment/${path}`, async (req, res) => {
       const limit = req.query.limit === undefined ? 25 : Number(req.query.limit);
       if (!Number.isInteger(limit) || limit < 1 || limit > 100 || (req.query.limit !== undefined && !/^[0-9]+$/.test(req.query.limit))) fail(400, 'INVALID_PAGINATION');
       const filter = { ...req.filter }; if (req.query.cursor !== undefined) filter._id = { $gt: id(req.query.cursor) };
-      const rows = await c(name).find(filter).sort({ _id: 1 }).limit(limit + 1).toArray(), data = rows.slice(0, limit);
-      res.json({ data, page: { limit, nextCursor: rows.length > limit ? data.at(-1)._id : null } });
+      res.json(await read(async session => {
+        const rows = await c(name).find(filter, { session }).sort({ _id: 1 }).limit(limit + 1).toArray(), data = [];
+        for (const row of rows.slice(0, limit)) data.push(await verifyRead(name, req, row, session));
+        return { data, page: { limit, nextCursor: rows.length > limit ? data.at(-1)._id : null } };
+      }));
     });
-    app.get(`/api/fulfillment/${path}/:id`, async (req, res) => res.json({ data: await find(name, req, req.params.id) }));
+    app.get(`/api/fulfillment/${path}/:id`, async (req, res) => res.json({ data: await read(async session => verifyRead(name, req, await find(name, req, req.params.id, session), session)) }));
   }
   app.get('/api/fulfillment/orders/:id/balances', async (req, res) => {
-    const so = await find('salesOrders', req, req.params.id);
-    const tallies = await c('fulfillmentTallies').find({ ...req.filter, subjectId: so._id }).toArray();
+    res.json({ data: await read(async session => {
+    const so = await find('salesOrders', req, req.params.id, session);
+    await purchasedReadContext(runtime.db, req.filter, so, session);
+    const tallies = await c('fulfillmentTallies').find({ ...req.filter, subjectId: so._id }, { session }).toArray();
     const of = (kind, lineIndex) => tallies.find(t => t.kind === kind && t.lineIndex === lineIndex)?.quantity || '0';
-    res.json({ data: { salesOrderId: so._id, currency: so.snapshot.currency, lines: so.snapshot.lines.map((line, lineIndex) => ({ lineIndex, uom: line.uom, orderedQuantity: line.quantity, shippedQuantity: of('SO_LINE_SHIPPED', lineIndex), invoicedQuantity: of('SO_LINE_INVOICED', lineIndex) })) } });
+    return { salesOrderId: so._id, currency: so.snapshot.currency, lines: so.snapshot.lines.map((line, lineIndex) => ({ lineIndex, uom: line.uom, orderedQuantity: line.quantity, shippedQuantity: of('SO_LINE_SHIPPED', lineIndex), invoicedQuantity: of('SO_LINE_INVOICED', lineIndex) })) };
+    }) });
   });
 
   app.get('/api/fulfillment/orders/:id/entitlement', async (req, res) => {
@@ -93,6 +125,7 @@ export function installFulfillment(app, runtime, { fail, guard, id, fields }) {
     try {
       await session.withTransaction(async () => {
         const so = await find('salesOrders', req, req.params.id, session);
+        await purchasedReadContext(runtime.db, req.filter, so, session);
         const tallies = await c('fulfillmentTallies').find({ ...req.filter, kind: 'SO_LINE_INVOICED', subjectId: so._id }, { session }).toArray();
         const scale = scales[so.snapshot.currency], vat = fixtureVat(so.snapshot.taxPolicy);
         let authorizedNet = 0n, authorizedTax = 0n, billedNet = 0n, billedTax = 0n;
@@ -110,16 +143,19 @@ export function installFulfillment(app, runtime, { fail, guard, id, fields }) {
   });
 
   app.get('/api/fulfillment/orders/:id/reconciliation', async (req, res) => {
-    const so = await find('salesOrders', req, req.params.id);
     const session = runtime.client.startSession();
-    let tallies, shipments, moves;
+    let so, tallies, shipments, moves, purchased;
     try {
       await session.withTransaction(async () => {
+        so = await find('salesOrders', req, req.params.id, session);
+        const current = await purchasedReadContext(runtime.db, req.filter, so, session);
+        if (current) { purchased = await purchasedReconciliation(runtime.db, req.filter, current, session); return; }
         shipments = await c('fulfillmentShipments').find({ ...req.filter, salesOrderId: so._id }, { session }).toArray();
         moves = await c('warehouseMovements').find({ ...req.filter, salesOrderId: so._id, kind: 'SHIP' }, { session }).toArray();
         tallies = await c('fulfillmentTallies').find({ ...req.filter, subjectId: { $in: [so._id, ...moves.map(m => m.sourceId)] } }, { session }).toArray();
       }, { readConcern: { level: 'snapshot' }, readPreference: 'primary' });
     } finally { await session.endSession(); }
+    if (purchased) return res.json({ data: purchased });
     const sum = rows => rows.reduce((a, r) => a + units(r.quantity), 0n);
     const lines = so.snapshot.lines.map((line, lineIndex) => {
       const tallied = units(tallies.find(t => t.kind === 'SO_LINE_SHIPPED' && t.subjectId === so._id && t.lineIndex === lineIndex)?.quantity || '0');
@@ -141,9 +177,10 @@ export function installFulfillment(app, runtime, { fail, guard, id, fields }) {
     id(salesOrderId); version(expectedVersion); const reference = text(req.body.reference);
     if (!Number.isSafeInteger(lineIndex) || lineIndex < 0) fail(400, 'INVALID_LINE');
     const sources = list(req.body.sources, 100).map(s => {
-      fields(s, ['sourceType', 'sourceId', 'quantity']);
+      fields(s, ['sourceType', 'sourceId', 'quantity', 'serials']);
       if (!['WORK_ORDER', 'RESERVATION'].includes(s.sourceType)) fail(400, 'INVALID_SOURCE');
-      return { sourceType: s.sourceType, sourceId: id(s.sourceId), quantity: s.quantity, amount: qty(s.quantity) };
+      if (Object.hasOwn(s, 'serials') && (s.sourceType !== 'WORK_ORDER' || !Array.isArray(s.serials) || s.serials.length > 1000 || s.serials.some(v => typeof v !== 'string' || !/^[A-Za-z0-9_-]{1,100}$/.test(v)) || new Set(s.serials).size !== s.serials.length)) fail(400, 'INVALID_SERIALS');
+      return { sourceType: s.sourceType, sourceId: id(s.sourceId), quantity: s.quantity, amount: qty(s.quantity), ...(Object.hasOwn(s, 'serials') ? { serials: [...s.serials] } : {}) };
     });
     if (new Set(sources.map(s => s.sourceId)).size !== sources.length) fail(400, 'DUPLICATE_SOURCE');
     const data = await tx(req, 'shipment.recorded', async session => {
@@ -162,6 +199,19 @@ export function installFulfillment(app, runtime, { fail, guard, id, fields }) {
           await find('accounts', req, so.accountId, session);
           if (wo.status !== 'QC_COMPLETED') fail(409, 'STATE_CONFLICT');
           if (wo.uom !== uom) fail(409, 'UOM_CONFLICT');
+          if (wo.serialized) {
+            if (!Array.isArray(s.serials)) fail(400, 'INVALID_SERIALS');
+            if (BigInt(s.serials.length) * 1000000n !== s.amount) fail(409, 'SERIAL_QUANTITY_CONFLICT');
+            if (s.serials.some(serial => !wo.qc.acceptedSerials.includes(serial))) fail(409, 'SERIAL_SOURCE_CONFLICT');
+            if (wo.genealogyRequired) s.genealogy = await freezeShipmentGenealogy(runtime.db, wo, s.serials, shipmentId, session);
+            if (wo.installationRequired) {
+              const currentWo = await find('manufacturingWorkOrders', req, wo._id, session);
+              s.installation = await freezeShipmentInstallation(runtime.db, currentWo, s.serials, shipmentId, session);
+            }
+            const shipped = await c('manufacturingOutputUnits').updateMany({ ...req.filter, workOrderId: wo._id, serial: { $in: s.serials }, status: 'ACCEPTED' }, { $set: { status: 'SHIPPED', shipmentId, shippedBy: req.scope.userId, shippedAt: new Date() }, $inc: { version: 1 } }, { session });
+            if (shipped.matchedCount !== s.serials.length) fail(409, 'SERIAL_STATE_CONFLICT');
+          } else if (Object.hasOwn(s, 'serials')) fail(400, 'INVALID_SERIALS');
+          if (wo.output.materialTrace) s.materialTrace = structuredClone(wo.output.materialTrace);
           await tally(req, 'SOURCE_SHIPPED', wo._id, 0, s.amount, units(wo.qc.acceptedQuantity), session);
         } else {
           const reservation = await find('warehouseReservations', req, s.sourceId, session);
@@ -172,17 +222,20 @@ export function installFulfillment(app, runtime, { fail, guard, id, fields }) {
           const consumed = await tally(req, 'SOURCE_SHIPPED', reservation._id, 0, s.amount, units(reservation.quantity), session);
           await c('warehouseReservations').updateOne({ ...req.filter, _id: reservation._id }, { $set: { shippedQuantity: decimal(consumed.after), remainingQuantity: decimal(units(reservation.quantity) - consumed.after), status: consumed.after === units(reservation.quantity) ? 'CONSUMED' : 'PARTIALLY_SHIPPED', updatedAt: new Date() }, $inc: { version: 1 } }, { session });
           receipt = await find('warehouseReceipts', req, reservation.receiptId, session);
+          await requireLegacyReceipt(runtime.db, receipt, session);
+          requireQuantityOnlyReceipt(receipt);
+          if (receipt.lotNumber !== undefined) s.materialTrace = { receiptId: receipt._id, lotNumber: receipt.lotNumber, heatNumber: receipt.heatNumber };
           // Shipping draws on the receipt: a hold (new or legacy) blocks it; the reservation itself is left intact.
           await requireEligibleReceipt(runtime.db, receipt, session);
           if (units(receipt.reservedQuantity) < s.amount) fail(409, 'INSUFFICIENT_STOCK');
           const moved = await c('warehouseReceipts').updateOne({ ...req.filter, _id: receipt._id, version: receipt.version }, { $set: { reservedQuantity: decimal(units(receipt.reservedQuantity) - s.amount), shippedQuantity: decimal(units(receipt.shippedQuantity || '0') + s.amount), updatedAt: new Date() }, $inc: { version: 1 } }, { session });
           if (!moved.matchedCount) fail(409, 'VERSION_CONFLICT');
         }
-        await c('warehouseMovements').insertOne({ ...base(req), shipmentId, salesOrderId: so._id, accountId: so.accountId, lineIndex, sourceType: s.sourceType, sourceId: s.sourceId, ...(receipt ? { receiptId: receipt._id, reservationId: s.sourceId } : { workOrderId: s.sourceId }), uom, quantity: decimal(s.amount), kind: 'SHIP', from: receipt ? 'RESERVED' : 'QC_ACCEPTED_OUTPUT', to: 'SHIPPED' }, { session });
+        await c('warehouseMovements').insertOne({ ...base(req), shipmentId, salesOrderId: so._id, accountId: so.accountId, lineIndex, sourceType: s.sourceType, sourceId: s.sourceId, ...(receipt ? { receiptId: receipt._id, reservationId: s.sourceId } : { workOrderId: s.sourceId }), ...(s.serials ? { serials: [...s.serials] } : {}), ...(s.materialTrace ? { materialTrace: structuredClone(s.materialTrace) } : {}), ...(s.genealogy ? { genealogy: structuredClone(s.genealogy) } : {}), ...(s.installation ? { installation: structuredClone(s.installation) } : {}), uom, quantity: decimal(s.amount), kind: 'SHIP', from: receipt ? 'RESERVED' : 'QC_ACCEPTED_OUTPUT', to: 'SHIPPED' }, { session });
       }
       const total = sources.reduce((a, s) => a + s.amount, 0n);
       await tally(req, 'SO_LINE_SHIPPED', so._id, lineIndex, total, units(line.quantity), session);
-      const row = { ...base(req), _id: shipmentId, salesOrderId: so._id, accountId: so.accountId, lineIndex, uom, quantity: decimal(total), stockMovementCount: sources.length, sources: sources.map(({ amount: _, ...s }) => s), reference, status: 'SHIPPED', dispatchMode: 'OPERATOR_RECORDED', shippedBy: req.scope.userId, shippedAt: new Date() };
+      const row = { ...base(req), ...(line.provenance ? { provenance: structuredClone(line.provenance) } : {}), _id: shipmentId, salesOrderId: so._id, accountId: so.accountId, lineIndex, uom, quantity: decimal(total), stockMovementCount: sources.length, sources: sources.map(({ amount: _, ...s }) => s), reference, status: 'SHIPPED', dispatchMode: 'OPERATOR_RECORDED', shippedBy: req.scope.userId, shippedAt: businessNow(runtime), ...(runtime.businessClock ? { recordedAt: new Date(), businessClockMode: runtime.businessClockMode } : {}) };
       await c('fulfillmentShipments').insertOne(row, { session });
       return row;
     }); res.status(201).json({ data });
@@ -212,7 +265,7 @@ export function installFulfillment(app, runtime, { fail, guard, id, fields }) {
         const beforeNet = extend(before, source.unitPrice), afterNet = extend(after, source.unitPrice);
         const tax = vat ? fixtureTax(afterNet) - fixtureTax(beforeNet) : 0n;
         total += lineAmount; taxTotal += tax;
-        invoiceLines.push({ ...(vat ? taxAmounts(lineAmount, tax, scale) : {}), shipmentId: shipment._id, lineIndex: shipment.lineIndex, description: source.description, quantity: l.quantity, uom: shipment.uom, unitPrice: source.unitPrice, currency, amount: money(lineAmount, scale), rounding: { ...(vat ? { sourceVersion: so.version, quoteRevision: so.quoteRevision, taxPolicyVersion: 1, beforeTaxAmount: money(fixtureTax(beforeNet), scale), afterTaxAmount: money(fixtureTax(afterNet), scale), beforeGrossAmount: money(beforeNet + fixtureTax(beforeNet), scale), afterGrossAmount: money(afterNet + fixtureTax(afterNet), scale) } : {}), sourceId: so._id, lineIndex: shipment.lineIndex, beforeQuantity: decimal(before), afterQuantity: decimal(after), beforeAmount: money(extend(before, source.unitPrice), scale), afterAmount: money(extend(after, source.unitPrice), scale) } });
+        invoiceLines.push({ ...(source.provenance ? { provenance: structuredClone(source.provenance) } : {}), ...(vat ? taxAmounts(lineAmount, tax, scale) : {}), shipmentId: shipment._id, lineIndex: shipment.lineIndex, description: source.description, quantity: l.quantity, uom: shipment.uom, unitPrice: source.unitPrice, currency, amount: money(lineAmount, scale), rounding: { ...(vat ? { sourceVersion: so.version, quoteRevision: so.quoteRevision, taxPolicyVersion: 1, beforeTaxAmount: money(fixtureTax(beforeNet), scale), afterTaxAmount: money(fixtureTax(afterNet), scale), beforeGrossAmount: money(beforeNet + fixtureTax(beforeNet), scale), afterGrossAmount: money(afterNet + fixtureTax(afterNet), scale) } : {}), sourceId: so._id, lineIndex: shipment.lineIndex, beforeQuantity: decimal(before), afterQuantity: decimal(after), beforeAmount: money(extend(before, source.unitPrice), scale), afterAmount: money(extend(after, source.unitPrice), scale) } });
       }
       const financial = vat ? { ...taxAmounts(total, taxTotal, scale), sourceVersion: so.version, quoteRevision: so.quoteRevision, taxRate: '0.11', taxPolicyVersion: 1 } : {};
       total += taxTotal;

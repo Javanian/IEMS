@@ -1,5 +1,29 @@
 # Owned portfolio CRM API
 
+## K2b2a inventory authority and internal planning
+
+Separate item revisions, company-location qualification and internal production orders establish planning evidence without customer orders. Only a current approved MANUFACTURED item revision and a qualified company location can authorize an internal plan. Engineering freezes exact typed item requirements and routing; APPROVED_DEMAND remains planning approval, with execution NOT_IMPLEMENTED and canExecute false. No execution WO, output serial, stock availability, shipment or financial entitlement is created.
+
+Read the [K2b2a contract](../../checkpoints/wave4k2b2a/CONTRACT.md) and [continuation plan](../../checkpoints/wave4k2b2a/DEVELOPMENT-PLAN.md). Source-item mapping, actual input issue/execution/QC/company-stock receipt, manufactured graphs, replacement, POD and full E01 remain later gates.
+
+## K2b1 received component installation
+
+New WOs can opt in with `installationRequired` alongside serialized output, lot genealogy and received serial custody. Operators explicitly bind already-consumed received identities to outputs from the same WO, record process-loss identities, and finalize exact identity and lot reconciliation. Source inventory stays CONSUMED. Removal permanently quarantines the installation disposition and leaves the parent incomplete. First shipment freezes the entire finalized installation revision; shipment sources, movements and units retain its immutable pointer.
+
+Read the [K2b1 contract](../../checkpoints/wave4k2b1/CONTRACT.md) and [continuation plan](../../checkpoints/wave4k2b1/DEVELOPMENT-PLAN.md). Manufactured-component ownership/custody, general graph-cycle acceptance, replacement/rework, POD and full original E01 remain open. Supplemental incoming serial fixtures do not change canonical E01.
+
+## K2a received serial custody
+
+Untouched serialized receipts can be explicitly adopted into received identity custody. Required WOs opt in with `serialized`, `genealogyRequired` and `serialCustodyRequired`; operators claim exact identities while PLANNED, release reserves them, and the first operation consumes them with the existing stock movement. Claim and abandon do not change quantities. Adopted receipts permanently reject quantity-only reservation and counting; whole transfer requires all identities available and no holds. Existing untracked receipts retain their prior behavior.
+
+Read the [K2a contract](../../checkpoints/wave4k2a/CONTRACT.md), [handoff](../../checkpoints/wave4k2a/HANDOFF.md) and [executed status](../../checkpoints/wave4k2a/STATUS.md). Received custody through WO consumption does not prove per-output installation, manufactured-child inventory, unique parents or cycle prevention; those remain K2b. No automatic promotion of previously consumed stock is supported.
+
+## Wave4k K1 consumed-lot attribution
+
+Planning can explicitly require per-output lot genealogy with `serialized: true` and `genealogyRequired: true`. Scoped genealogy commands attribute already-consumed materials, reconcile exact per-unit ratios and explicit process losses, and retain immutable revisions. Dedicated read/record/finalize capabilities are separate from existing manufacturing roles. First shipment freezes the whole work order's finalized revision; every new shipment still checks current whole-receipt holds. Legacy planning and shipment remain compatible when not opted in.
+
+See the [wire contract](../../checkpoints/wave4k/CONTRACT.md), [handoff](../../checkpoints/wave4k/HANDOFF.md) and [executed acceptance status](../../checkpoints/wave4k/STATUS.md). This is lot attribution, not component-serial custody/installation, POD or full E01 acceptance. No additional material is consumed by attribution.
+
 ## Wave4h VAT documents
 
 Approved quote revisions and issued fulfillment invoices now support additive schema2/template3 PDFs under the existing scoped `/api/documents` source/issue/read/download routes. See [HANDOFF.md](./HANDOFF.md) for exact consumer mapping. Issue requests still contain only kind/sourceId/sourceVersion; no caller financial data is accepted. VAT snapshot header and lines retain `netAmount`, `taxAmount`, `grossAmount`, `FIXTURE_VAT_11_V1`, version1, rate `0.11` and exact rounding provenance. This is a fixture policy, not a statutory determination. Line `amount` is net; VAT PDF `total` is gross. Baseline Wave4g quote/SO VAT `total` was already gross, despite the Wave4h planning text describing it as legacy net; that upstream contract and original golden are preserved. Consumers must use explicit amounts. NO_TAX schema1/templates1/2 and historical artifact bytes remain unchanged.
