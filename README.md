@@ -181,27 +181,44 @@ Commits made with an agent carry a `Co-Authored-By: Claude` trailer, so GitHub s
 
 ## Run it
 
+You need Docker, Node.js 20.19 or newer, and a Bash shell.
+
 ```bash
-# Dependencies
-cd apps/web && npm install
-cd ../api && npm install
-cd ../..
+# Dependencies: the migration runner, the API and the web app
+npm ci --omit=dev
+npm --prefix apps/api ci
+npm --prefix apps/web ci
 
 # Environment
-cp .env.example .env            # then adjust the values
+cp .env.example .env            # then change DB_PASSWORD and set AUTH_SESSION_SECRET
 
-# Database and connection pooler, then migrations
-docker compose up -d db pgbouncer
+# Database: the schema dump, a record of what it already contains, then the newer migrations
+docker compose up -d --wait db
+cat database/schema/schema_prod.sql database/schema/baseline.sql \
+  | docker compose exec -T db psql -q -v ON_ERROR_STOP=1 -U tag -d iems
 node database/migrate.js
 
+# First administrator; pick your own password
+docker compose exec -T db psql -U tag -d iems <<'SQL'
+INSERT INTO public.users (username, name, role, roles, password_hash)
+VALUES ('admin', 'Admin', 'administrator', 'administrator',
+        'sha256$' || encode(sha256('change-me'), 'hex'));
+SQL
+
 # API on port 3001 and web on port 5173, in two terminals
-cd apps/api && npm run dev
-cd apps/web && npm run dev
+npm --prefix apps/api run dev
+npm --prefix apps/web run dev
 ```
 
-A full plant stack:
+Open http://localhost:5173 and log in as `admin`. The first login replaces the SHA-256 hash with Argon2id. The new database has two default shifts and no plant data: no machines, work centers, operators or orders.
+
+The full plant stack also needs a TLS certificate for Nginx and the [voice model](apps/tts-worker/README.md#voice-model). A self-signed certificate is enough for a test:
 
 ```bash
+mkdir -p infra/nginx/ssl
+openssl req -x509 -newkey rsa:2048 -nodes -days 365 -subj "/CN=localhost" \
+  -keyout infra/nginx/ssl/server.key -out infra/nginx/ssl/server.crt
+
 docker compose up -d --build
 
 # with the Kafka broker, SAP relay and poster, and the order consumer

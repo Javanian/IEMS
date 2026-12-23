@@ -13,6 +13,7 @@ database/
     legacy/               migrations from before the runner existed, kept as history
   schema/
     schema_prod.sql       structure-only dump of production
+    baseline.sql          what a new database needs right after the dump
 ```
 
 ## Migration runner (`migrate.js`)
@@ -78,7 +79,15 @@ Comments inside migrations are kept to decisions the SQL itself cannot explain.
 
 ## Schema dump
 
-`schema/schema_prod.sql` is a structure-only dump of production. Restore it, then run `node database/migrate.js` to build a new database. Regenerate it after every migration batch that reaches production:
+`schema/schema_prod.sql` is a structure-only dump of production. To build a new database, load the dump, then `schema/baseline.sql`, then run the migrations:
+
+```bash
+cat database/schema/schema_prod.sql database/schema/baseline.sql \
+  | docker compose exec -T db psql -q -v ON_ERROR_STOP=1 -U <user> -d <db>
+node database/migrate.js
+```
+
+The migrations cannot build a database on their own: the first one already expects tables from the dump. `baseline.sql` records the five migrations that are already in the dump and fail on top of it. Update that list when you regenerate the dump, which is due after every migration batch that reaches production:
 
 ```bash
 docker exec timesheet-db pg_dump -U <user> -d <db> --schema-only \
