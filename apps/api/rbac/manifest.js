@@ -1,5 +1,6 @@
 const W = 'write';
 
+// Which feature a write belongs to. The user's role or own permission decides if it may pass.
 const MANIFEST = [
   { m: 'POST', p: '/sow/templates', f: 'sow_management', a: W },
   { m: 'PUT', p: '/sow/templates/:id', f: 'sow_management', a: W },
@@ -37,7 +38,6 @@ const MANIFEST = [
   { m: 'POST', p: '/sow/createex', f: 'sow_management', a: W },
   { m: 'POST', p: '/sow/upsert', f: 'sow_management', a: W },
   { m: 'PUT', p: '/sow/updateex/:id', f: 'sow_management', a: W },
-  { m: 'PUT', p: '/sow/finish', f: 'sow_management', a: W },
   { m: 'POST', p: '/sow', f: 'sow_management', a: W },
   { m: 'PUT', p: '/sow/:id', f: 'sow_management', a: W },
   { m: 'DELETE', p: '/sow/:id', f: 'sow_management', a: W },
@@ -76,8 +76,6 @@ const MANIFEST = [
   { m: 'DELETE', p: '/sow-schedule/:id', f: 'sow_scheduling', a: W },
 
   { m: 'POST', p: '/usernfc', f: 'nfc_users', a: W },
-  { m: 'PUT', p: '/usernfc/update', f: 'nfc_users', a: W },
-  { m: 'PUT', p: '/usernfc/mode/:id', f: 'nfc_users', a: W },
   { m: 'PUT', p: '/usernfc/nfcedit/:id', f: 'nfc_users', a: W },
   { m: 'PUT', p: '/usernfc/inactive/:emp_sn', f: 'nfc_users', a: W },
   { m: 'PUT', p: '/usernfc/:id', f: 'nfc_users', a: W },
@@ -98,11 +96,7 @@ const MANIFEST = [
   { m: 'POST', p: '/process-control/choices', f: 'machine_hours', a: W },
   { m: 'PUT', p: '/process-control/choices/:id', f: 'machine_hours', a: W },
   { m: 'DELETE', p: '/process-control/choices/:id', f: 'machine_hours', a: W },
-  { m: 'POST', p: '/process-control/items', f: 'machine_hours', a: W },
-  { m: 'PUT', p: '/process-control/items/:id', f: 'machine_hours', a: W },
   { m: 'DELETE', p: '/process-control/items/:id', f: 'machine_hours', a: W },
-  { m: 'PATCH', p: '/process-control/validate/:id', f: 'machine_hours', a: W },
-  { m: 'POST', p: '/process-control', f: 'machine_hours', a: W },
   { m: 'PUT', p: '/process-control/:id', f: 'machine_hours', a: W },
   { m: 'DELETE', p: '/process-control/:id', f: 'machine_hours', a: W },
 
@@ -116,22 +110,15 @@ const MANIFEST = [
   { m: 'PATCH', p: '/component-tracking/buffers/priorities', f: 'component_tracking', a: W },
   { m: 'PATCH', p: '/component-tracking/buffers/:id/note', f: 'component_tracking', a: W },
 
-  { m: 'POST', p: '/kanban/refresh', f: 'kanban_board', a: W },
-
   { m: 'PATCH', p: '/consumable/control/:id/approve', f: 'consumable_control', a: W },
   { m: 'PATCH', p: '/consumable/control/:id/close', f: 'consumable_control', a: W },
   { m: 'PATCH', p: '/consumable/control/items/:id/quantity', f: 'consumable_control', a: W },
   { m: 'PATCH', p: '/consumable/control/items/:id/reject', f: 'consumable_control', a: W },
-  { m: 'POST', p: '/consumable/request', f: 'consumable_control', a: W },
   { m: 'POST', p: '/consumable/stock/upload', f: 'consumable_control', a: W },
 
-  { m: 'POST', p: '/tools/reservations', f: 'tools_management', a: W },
   { m: 'PATCH', p: '/tools/reservations/:id/:action', f: 'tools_management', a: W },
   { m: 'POST', p: '/tools/transactions/borrow', f: 'tools_management', a: W },
   { m: 'PATCH', p: '/tools/transactions/:id/return', f: 'tools_management', a: W },
-  { m: 'POST', p: '/tools/handovers', f: 'tools_management', a: W },
-  { m: 'PATCH', p: '/tools/handovers/:id/accept', f: 'tools_management', a: W },
-  { m: 'PATCH', p: '/tools/handovers/:id/reject', f: 'tools_management', a: W },
   { m: 'PATCH', p: '/tools/:id', f: 'tools_management', a: W },
 
   { m: 'POST', p: '/ms-project/bay-schedules', f: 'bay_scheduling', a: W },
@@ -162,8 +149,6 @@ const MANIFEST = [
   { m: 'POST', p: '/ms-project/projects/:id/resources', f: 'ms_project_admin', a: W },
   { m: 'DELETE', p: '/ms-project/projects/:id/resources/:rid', f: 'ms_project_admin', a: W },
 
-  { m: 'POST', p: '/dashboard/refresh-order-matviews', f: 'dashboard', a: W },
-
   { m: 'POST', p: '/dashboard/sap-ops/enqueue', f: 'sap_log', a: W },
   { m: 'POST', p: '/dashboard/sap-ops/post-corrections', f: 'sap_log', a: W },
   { m: 'POST', p: '/dashboard/sap-staging-exclusion', f: 'sap_log', a: W },
@@ -175,7 +160,6 @@ const MANIFEST = [
 
   { m: 'PUT', p: '/ews/issue-log/:id/resolve', f: 'ews', a: W },
   { m: 'POST', p: '/ews/issue-log/generate', f: 'ews', a: W },
-  { m: 'POST', p: '/ews/notifications/:id/played', f: 'ews', a: W },
 
   { m: 'PUT', p: '/ews/roster/status', f: 'roster_operator', a: W },
   { m: 'PUT', p: '/ews/roster/bulk', f: 'roster_operator', a: W },
@@ -196,18 +180,38 @@ const MANIFEST = [
   { m: 'PUT', p: '/auth/users/:id/permissions', f: 'manage_users', a: W },
 ];
 
+// Writes that need no login. `only` limits a rule to requests with no other field in the body.
 const ALLOWLIST = [
   { m: 'POST', p: '/auth/login' },
   { m: 'POST', p: '/auth/logout' },
-  { m: 'POST', p: '/auth/change-password' },
+  { m: 'POST', p: '/auth/change-password' }, // asks for the old password
 
+  // Shop-floor terminals: operators tap an NFC card and have no password.
   { m: 'POST', p: '/timesheet' },
   { m: 'PUT', p: '/timesheet/checkout' },
   { m: 'PUT', p: '/timesheet/checkout-unprod' },
   { m: 'PUT', p: '/timesheet/checkoutid' },
+  { m: 'PATCH', p: '/timesheet/:id', only: ['note'] }, // hours and status need timesheet_validation
+  { m: 'PUT', p: '/usernfc/update' }, // the machine the operator works on
+  { m: 'PUT', p: '/usernfc/mode/:id' },
+  { m: 'PUT', p: '/sow/finish' },
+  { m: 'POST', p: '/process-control' },
+  { m: 'POST', p: '/process-control/items' },
+  { m: 'PUT', p: '/process-control/items/:id' },
+  { m: 'PATCH', p: '/process-control/validate/:id' }, // asks for a foreman card
+  { m: 'POST', p: '/consumable/request' },
+  { m: 'POST', p: '/tools/reservations' },
+  { m: 'POST', p: '/tools/handovers' },
+  { m: 'PATCH', p: '/tools/handovers/:id/accept' },
+  { m: 'PATCH', p: '/tools/handovers/:id/reject' },
 
-  { m: 'POST', p: '/device-heartbeat' },
+  // Wall screens and devices.
+  { m: 'POST', p: '/dashboard/refresh-order-matviews' },
+  { m: 'POST', p: '/kanban/refresh' },
+  { m: 'POST', p: '/ews/notifications/:id/played' },
+  { m: 'POST', p: '/device-heartbeat' }, // asks for the device token
 
+  // A read that sends its filter in the body.
   { m: 'POST', p: '/sow/planhours/multi' },
 ];
 

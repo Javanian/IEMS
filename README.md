@@ -229,6 +229,15 @@ docker compose --profile kafka up -d --build
 
 The ETL and SAP workers read their settings from the variables in `.env.example`.
 
+### Update a plant that already runs IEMS
+
+Changes made on the office pages need a login and a role that allows them ([role table](apps/api/rbac/permissionMatrix.js)). Terminals and wall screens keep working without a login; what they may write is listed in [manifest.js](apps/api/rbac/manifest.js). If the plant has run without this check, turn it on in two steps:
+
+1. Set `AUTH_SESSION_SECRET` and `RBAC_ENFORCE=0` in `.env`. Nothing is refused yet. For every write it would refuse, the API logs a line with `[RBAC] would-deny`.
+2. Read those lines for a few working days. `no login` means someone has to start logging in before they save. The other lines name a user and a role: give that user the permission on the Manage Users page if they need it. Then set `RBAC_ENFORCE=1`.
+
+A client outside the web app, such as an MS Project macro, has to log in with `POST /auth/login` and send the `iems_session` cookie with every request.
+
 ## Tests and CI
 
 Five checks must pass before anything merges into `main`:
@@ -245,10 +254,11 @@ Two more workflows test the customer-service preview and the portfolio API with 
 
 ## Limitations
 
-- Tests cover the SAP messaging path, login sessions, SPC statistics, the portfolio API and selected units. Most plant API routes and UI pages have no automated tests yet.
+- Tests cover the SAP messaging path, login sessions, write permissions, SPC statistics, the portfolio API and selected units. Most plant API routes and UI pages have no automated tests yet.
 - The Kafka transport has only been tested against a fake SAP server. It has not run in a plant.
-- The plant API is made for a closed factory LAN. Reading needs no login, and neither does the FastAPI service.
-- By default the role check on writes only logs what it would refuse. `RBAC_ENFORCE=1` makes it refuse, but the shared pages that write without a login today, such as process parameters, tool requests and receiving, then need one.
+- The plant API is made for a closed factory LAN. Reading needs no login.
+- Shop-floor terminals write without a login. They send the operator's card or employee number, and neither is a secret. They can record work, requests and measurements, but they cannot validate hours or send anything to SAP.
+- The FastAPI service has no login. Through it, anyone on the LAN can change the planned dates and work center of an operation.
 - Some audit fields (`created_by`, `resolved_by`, `actor`) are still filled in by the web app, so they do not prove who acted.
 - The ETL and SAP workers need real SQL Server, SAP CPI and MS Project endpoints, which are not included.
 - Voice alerts are spoken in Indonesian, because that is the language of the operators who hear them.

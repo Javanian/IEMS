@@ -35,25 +35,25 @@ function mountedWrites() {
   );
 }
 
-test('every write route has one rule: a feature that needs a login, or a place on the open list', () => {
+const isOpen = ({ method, path: url }) => _test.allowHit(method, url, { anyField: 1 });
+const ruleFor = ({ method, path: url }) => _test.manifestHit(method, url);
+
+test('every write route is open on purpose or belongs to a feature', () => {
   const writes = mountedWrites();
   assert.ok(writes.length > 150, `found only ${writes.length} write routes`);
-  for (const { method, path: url } of writes) {
-    const open = _test.allowHit(method, url, {});
-    const conditional = open && !_test.allowHit(method, url, { anything: 1 });
-    const mapped = Boolean(_test.manifestHit(method, url));
-    assert.equal(mapped, !open || conditional, `${method} ${url}: open=${open} mapped=${mapped}`);
-  }
+  const missing = writes.filter((write) => !isOpen(write) && !ruleFor(write));
+  assert.deepEqual(missing, []);
 });
 
-test('no rule is left over from a route that no longer exists', () => {
+test('no rule is left over from a route that is gone or open to everyone', () => {
   const writes = mountedWrites();
-  const used = new Set(writes.map(({ method, path: url }) => _test.manifestHit(method, url)?.p));
-  assert.deepEqual(MANIFEST.filter((rule) => !used.has(rule.p)).map((rule) => `${rule.m} ${rule.p}`), []);
-  const unused = ALLOWLIST.filter(
-    (rule) => !writes.some((w) => w.method === rule.m && w.path === rule.p.replace(/:\w+/g, 'x'))
-  );
-  assert.deepEqual(unused.map((rule) => `${rule.m} ${rule.p}`), []);
+  const name = (rule) => `${rule.m} ${rule.p}`;
+  const used = new Set(writes.filter((write) => !isOpen(write)).map((write) => name(ruleFor(write))));
+  assert.deepEqual(MANIFEST.map(name).filter((rule) => !used.has(rule)), []);
+
+  const mounted = new Set(writes.map((write) => `${write.method} ${write.path}`));
+  const open = ALLOWLIST.map((rule) => name(rule).replace(/:\w+/g, 'x'));
+  assert.deepEqual(open.filter((rule) => !mounted.has(rule)), []);
 });
 
 test('the API and the web app know the same features and give each role the same level', async () => {

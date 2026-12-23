@@ -167,7 +167,9 @@ app.use(require('./rbac/session').attachUser);
 const rbacGuard = require('./rbac/rbacGuard');
 app.use(rbacGuard);
 console.log(
-  `🔒 RBAC guard: ${rbacGuard.ENFORCE ? 'ENFORCING' : 'log-only (set RBAC_ENFORCE=1 to enforce)'}`
+  rbacGuard.ENFORCE
+    ? '🔒 RBAC guard: refuses writes without a login or permission'
+    : '⚠️  RBAC guard: only logs what it would refuse (RBAC_ENFORCE=0)'
 );
 
 app.use('/sow', require('./routes/sow'));

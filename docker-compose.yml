@@ -102,7 +102,7 @@ services:
       - EWS_DB_PORT=5432
       - EWS_LISTENER_DB_POOL_MAX=${EWS_LISTENER_DB_POOL_MAX:-1}
       - AUTH_SESSION_SECRET=${AUTH_SESSION_SECRET:-}
-      - RBAC_ENFORCE=${RBAC_ENFORCE:-0}
+      - RBAC_ENFORCE=${RBAC_ENFORCE:-1}
     volumes:
       - ./apps/api/uploads:/app/uploads
     depends_on:
