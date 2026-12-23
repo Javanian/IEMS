@@ -4,16 +4,18 @@
 
 ## Work areas
 
-| Branch | Scope | Current state |
+State on 2026-12-23. GitHub shows the current one.
+
+| Branch | Scope | State |
 | --- | --- | --- |
-| `feat/customer-service-preview` | Complaint tickets, operator handoff and gated messaging previews | Implementation in draft PR #1 |
-| `feat/crm-order-management` | CRM stages, inquiries, quotes and sales order workflow | Prepared from `main`; no new implementation commits |
-| `feat/mes-shopfloor-quality` | Work orders, shop-floor execution, quality and rework | Prepared from `main`; no new implementation commits |
-| `feat/warehouse-procurement` | Inventory, reservations, PR/PO and receiving | Prepared from `main`; no new implementation commits |
-| `feat/data-platform-pipelines` | Ingestion, streaming, dbt models and data quality | Prepared from `main`; no new implementation commits |
-| `feat/ai-rag-assistant` | Scoped retrieval, order assistance and agent evaluation | Prepared from `main`; no new implementation commits |
-| `infra/local-deployment` | Local deployment, Terraform configuration and operational verification | Prepared from `main`; no new implementation commits |
-| `chore/repository-governance` | Branch policy and contribution guidance | This policy change |
+| `feat/customer-service-preview` | Complaint tickets, operator handoff and gated messaging previews | Merged in PR #1 |
+| `feat/crm-order-management` | CRM stages, inquiries, quotes and sales order workflow | Open in PR #4 |
+| `feat/mes-shopfloor-quality` | Work orders, shop-floor execution, quality and rework | No commits of its own |
+| `feat/warehouse-procurement` | Inventory, reservations, PR/PO and receiving | No commits of its own |
+| `feat/data-platform-pipelines` | Ingestion, streaming, dbt models and data quality | No commits of its own |
+| `feat/ai-rag-assistant` | Scoped retrieval, order assistance and agent evaluation | No commits of its own |
+| `infra/local-deployment` | Local deployment, Terraform configuration and operational verification | No commits of its own |
+| `chore/repository-governance` | Branch policy and contribution guidance | Merged in PR #2 |
 
 These scopes are work assignments, not completion claims. Split large work areas into smaller task branches when implementation starts. Keep shared contracts in separate, reviewable changes and merge dependencies before dependent PRs. Refresh inactive branches from the current baseline before starting work. Delete merged branches once their work is complete; branch count is not a progress metric.
 

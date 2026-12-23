@@ -21,7 +21,7 @@ import brandLogo from "../assets/brand-logo.svg";
 
 const HIGHLIGHTS = [
   { icon: Activity, label: "Live production progress" },
-  { icon: Workflow, label: "SAP sync over Kafka" },
+  { icon: Workflow, label: "Hours posted to SAP" },
   { icon: RadioTower, label: "Early warning system" },
 ];
 
@@ -149,7 +149,7 @@ export default function WelcomePage() {
           </h1>
           <p className="mt-4 max-w-md text-base leading-relaxed text-slate-400">
             Timesheets, production progress and early warnings for the shop
-            floor, with confirmations streamed to SAP.
+            floor, with confirmations posted to SAP.
           </p>
           <ul className="mt-8 grid max-w-xl grid-cols-3 gap-3">
             {HIGHLIGHTS.map(({ icon, label }) => (

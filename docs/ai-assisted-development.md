@@ -29,7 +29,7 @@ Larger jobs are split into waves of work packages that can run in parallel.
 
 ### 2. Parallel builds in isolation
 
-Agents work on separate branches and git worktrees, so two agents never edit the same checkout. The branch names in this repository show the structure: `feat/` for a feature, `program/` for a parallel program split by area (UI, backend, data, platform), `qa/` for review passes split by business, security and visual quality.
+Agents work on separate branches and git worktrees, so two agents never edit the same checkout. The branch names in this repository show the structure: `feat/` for a feature, `program/` for one area of a parallel program, such as its backend.
 
 Every agent keeps a checkpoint file: before editing, after each milestone, before long operations and on blockers. When an agent is resumed, it first checks the real state of git, processes and the database instead of trusting its own notes.
 
@@ -51,7 +51,9 @@ These are rules from my job files, and they are the main reason the agents' work
 
 ### 5. Pull request
 
-The result lands through a pull request with five required CI checks (see the [README](../README.md#tests-and-ci)). Commits an agent wrote carry a `Co-Authored-By: Claude` trailer, so the history shows which work was agent-assisted.
+The result lands through a pull request with five required CI checks (see the [README](../README.md#tests-and-ci)). `main` has required this since 23 October 2026; the ten commits before that were pushed directly.
+
+New commits an agent wrote carry a `Co-Authored-By: Claude` trailer. Older commits on `main` do not have it, so the history does not show which of them an agent wrote. Read all of it as agent-assisted.
 
 ## What this changed
 

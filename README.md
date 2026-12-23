@@ -27,7 +27,7 @@ IEMS replaces that with one system that runs on the factory LAN:
 3. A supervisor validates the hours on screen.
 4. IEMS posts the confirmed hours to SAP S/4HANA. If SAP rejects a row, it shows up in a queue with the reason and a retry button.
 
-It also tracks bay schedules, component stock and process measurements, and it calls out problems on the shop floor with a local voice: an HMI that stopped answering pings, a machine or operator below its OEE or OLE target, machine hours with no operator attached.
+It also tracks bay schedules, component stock and process measurements, and it calls out problems on the shop floor with a local voice: a machine with a low OEE, an operator with a low OLE, machine hours with no operator attached.
 
 I designed and built it alone: database, API, web app, workers, Docker setup and the SAP integration. I built it with AI coding agents under my direction; [How it was built](#how-it-was-built) explains the workflow.
 
@@ -38,13 +38,13 @@ I designed and built it alone: database, API, web app, workers, Docker setup and
 
 | | |
 | :--- | :--- |
-| Deployment | One self-contained Docker Compose stack per plant, 16 services, plus 7 more with the `kafka` profile |
-| Offline | Fonts, icons and the voice model are bundled, so a plant LAN with no internet still works |
+| Deployment | One Docker Compose stack per plant, 16 services, plus 5 more with the `kafka` profile |
+| Offline | Fonts and icons are bundled and speech is generated on the plant server, so a plant LAN with no internet still works once the voice model is downloaded |
 | Web app | React 19 PWA, 142 JSX components and pages |
 | Database | PostgreSQL 15 behind PgBouncer, 101 SQL migrations |
 | Workers | 27 Python scripts for ETL, SAP staging and posting, Kafka relay and voice alerts |
-| Tests | 231 JavaScript and 18 Python test cases; 5 required CI checks on `main` |
-| SAP safety | The database refuses to post the same piece of machine time to SAP twice (see [Engineering notes](#engineering-notes)) |
+| Tests | More than 300 JavaScript and 18 Python test cases run in CI; 5 required checks on `main` |
+| SAP safety | A unique index refuses to mark the same machine-time segment as posted twice (see [Engineering notes](#engineering-notes)) |
 
 ## Screenshots
 
@@ -67,8 +67,8 @@ Captured from a local run with sample data.
 | Labor timesheet | Log in with an NFC card, check in and out of each job operation, have a supervisor validate the hours, export to Excel |
 | Machine hours | See machine run time pulled from the HMI database, split per shift and checked before it goes to SAP |
 | SOW and bay scheduling | Plan work orders into bays on an area map and a timeline, confirm by NFC, track sub-operation progress |
-| Early warning | Watch OEE, OLE and system adoption per plant; get a live notification and a spoken alert when a threshold is crossed |
-| SAP integration | Watch the posting queue, retry network failures, send corrections after a day is closed, optionally move the traffic onto Kafka |
+| Early warning | Watch OEE, OLE, system adoption and HMI uptime per plant; the page updates live and critical issues are spoken aloud |
+| SAP integration | Watch the posting queue, retry failed rows, send corrections after a day is closed, optionally move the traffic onto Kafka |
 | Component tracking | Record buffer stock, receiving and shipments, consumables, tools and kanban |
 | Process control | Record process parameters per job and read I-MR charts with Nelson rules 1 to 3, Cp and Cpk |
 | Dashboards | Active orders, technically completed orders (TECO), machine productive time, pending validation, OEE and OLE |
@@ -108,16 +108,18 @@ docker-compose.yml    The per-plant stack
 
 ## Engineering notes
 
-**An hour reaches SAP once.** SAP's own duplicate check does not help here, because the ID IEMS sends is a staging row number: if a bundle is ever rebuilt it gets a new ID, and SAP would accept the same hours again. So IEMS records which pieces of machine time (segments) each bundle covers, and a partial unique index on that table lets a segment be marked POSTED only once. A trigger freezes a source record after it has been sent. The poster retries network failures only, never SAP business rejections, so retrying after a lost response cannot double the hours. The full reasoning is in [jobs/sap_staging/README.md](jobs/sap_staging/README.md#safeguards-do-not-remove).
+**The same machine-time segment is not posted twice.** SAP's own duplicate check does not help here, because the ID IEMS sends is a staging row number: if a bundle is ever rebuilt it gets a new ID, and SAP would accept the same hours again. So IEMS records which pieces of machine time (segments) each bundle covers. The poster checks them before it sends, and a partial unique index lets a segment be marked POSTED only once. A trigger freezes a source record after it has been sent. The poster retries network failures and SAP order locks, never other SAP rejections, and it resends the same ID, so SAP refuses the retry if the first attempt did arrive. The row then shows as FAILED for a person to check. The full reasoning is in [jobs/sap_staging/README.md](jobs/sap_staging/README.md#safeguards-do-not-remove).
 
-**Two workers cannot post the same row.** A worker claims a row by moving it from PENDING to POSTING in a single `UPDATE`. The guards turn a would-be duplicate into SKIPPED.
+The guard works per segment, so it does not catch two source records that overlap in time. The ETL trims most overlaps and flags the rest for review. The database constraint that would refuse them is written but [not switched on yet](database/migrations/deferred/README.md).
+
+**Two workers cannot post the same row.** The poster locks the rows it takes with `FOR UPDATE SKIP LOCKED` and moves them from PENDING to POSTING in the same transaction, so a second worker does not see them. On the Kafka path the move from QUEUED to POSTING is a single `UPDATE` that only one worker can win. The guards turn a would-be duplicate into SKIPPED.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Javanian/IEMS/main/docs/diagrams/sap-confirmation-lifecycle-dark.svg">
   <img alt="SAP confirmation lifecycle: PENDING is claimed into POSTING directly or via QUEUED on Kafka; POSTING ends as POSTED, SKIPPED by a guard, or FAILED, which can be retried; editing the source re-stages unposted rows" src="docs/diagrams/sap-confirmation-lifecycle-light.svg">
 </picture>
 
-**SAP's order lock becomes a partition key.** SAP CPI refuses two confirmations for the same production order at the same time. On the Kafka path the message key is the order number, so one order always sits on one partition and is posted in sequence, while different orders post in parallel. No locking code is needed, and adding poster replicas adds parallel orders. Each message carries the row ID and a payload hash; the poster re-reads the row and drops anything late or changed. Design notes: [jobs/messaging/README.md](jobs/messaging/README.md).
+**SAP's order lock becomes a partition key.** SAP CPI refuses two confirmations for the same production order at the same time. On the Kafka path the message key is the order number, so one order always sits on one partition and is posted in sequence, while different orders post in parallel. No locking code is needed, and adding poster replicas, up to the number of partitions, adds parallel orders. Each message carries the row ID and a payload hash; the poster re-reads the row and drops anything late or changed. Design notes: [jobs/messaging/README.md](jobs/messaging/README.md).
 
 **Corrections wait for a person.** Once a day has been posted, any hours that arrive later for that day become a separate correction bundle. It never auto-posts; an admin reviews it and sends it from the UI.
 
@@ -160,12 +162,12 @@ I built IEMS with AI coding agents, mainly [Claude Code](https://claude.com/clau
 The loop for each piece of work:
 
 1. **Spec.** I write a job file: the goal, the business rules that must not break, what is out of scope, and what evidence counts as done.
-2. **Parallel build.** Agents work on separate branches and worktrees (the `feat/`, `program/` and `qa/` branches in this repository), so they cannot overwrite each other.
+2. **Parallel build.** Agents work on separate branches and worktrees (the `feat/` and `program/` branches in this repository), so they cannot overwrite each other.
 3. **Cross-review.** Separate agents review the result for business logic, security and visual quality, and write down what they checked.
 4. **Evidence, not reports.** A task is accepted on a test run, a browser check or a database query against the current tree. An agent saying "done", or an old green CI run, does not count.
-5. **Pull request.** Every change lands through a PR with the required CI checks.
+5. **Pull request.** Since 23 October 2026, changes reach `main` only through a PR with the required CI checks. The first ten commits were pushed directly.
 
-Commits made with an agent carry a `Co-Authored-By: Claude` trailer, so GitHub shows which ones. The agent rules for this repository are in [CLAUDE.md](CLAUDE.md), and the workflow is written up in [docs/ai-assisted-development.md](docs/ai-assisted-development.md).
+New commits made with an agent carry a `Co-Authored-By: Claude` trailer. Older commits on `main` do not have it, so the history does not show which of them an agent wrote: read all of it as agent-assisted. The agent rules for this repository are in [CLAUDE.md](CLAUDE.md), and the workflow is written up in [docs/ai-assisted-development.md](docs/ai-assisted-development.md).
 
 ## Tech stack
 
@@ -243,7 +245,11 @@ Two more workflows test the customer-service preview and the portfolio API with 
 
 ## Limitations
 
-- Tests cover the SAP messaging path, SPC statistics, the portfolio API and selected units. Most plant API routes and UI pages have no automated tests yet.
+- Tests cover the SAP messaging path, login sessions, SPC statistics, the portfolio API and selected units. Most plant API routes and UI pages have no automated tests yet.
+- The Kafka transport has only been tested against a fake SAP server. It has not run in a plant.
+- The plant API is made for a closed factory LAN. Reading needs no login, and neither does the FastAPI service.
+- By default the role check on writes only logs what it would refuse. `RBAC_ENFORCE=1` makes it refuse, but the shared pages that write without a login today, such as process parameters, tool requests and receiving, then need one.
+- Some audit fields (`created_by`, `resolved_by`, `actor`) are still filled in by the web app, so they do not prove who acted.
 - The ETL and SAP workers need real SQL Server, SAP CPI and MS Project endpoints, which are not included.
 - Voice alerts are spoken in Indonesian, because that is the language of the operators who hear them.
 
