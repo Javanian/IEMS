@@ -120,12 +120,12 @@ const ProcessControlPage = () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          production_order: selectedTimesheet.production_order,
-          crn_id: selectedTimesheet.crn_ident,
+          production_order: selectedTimesheet.order_no,
+          crn_id: selectedTimesheet.crn_id,
           operation_text: selectedTimesheet.operation_text,
           full_name: datakaryawan.full_name,
           emp_sn: datakaryawan.emp_sn,
-          operation_no: selectedTimesheet.seq,
+          operation_no: selectedTimesheet.operation_no,
           workcenter: selectedTimesheet.workcentercode,
           tsnumber: selectedTimesheet.tsnumber,
         }),
@@ -375,7 +375,7 @@ const ProcessControlPage = () => {
                     >
                       <div className="flex items-center justify-between mb-1.5">
                         <span className="text-xs font-bold text-brand-900">
-                          {ts.production_order}
+                          {ts.order_no}
                         </span>
                         <span className="text-[10px] px-2 py-0.5 bg-brand-100 text-brand-700 rounded font-medium">
                           {ts.workcenterdescription || ts.workcentercode}
@@ -383,10 +383,10 @@ const ProcessControlPage = () => {
                       </div>
                       <div className="grid grid-cols-3 gap-2 text-[11px] text-slate-600">
                         <div>
-                          <span className="text-slate-400">CRN:</span> {ts.crn_ident}
+                          <span className="text-slate-400">CRN:</span> {ts.crn_id}
                         </div>
                         <div>
-                          <span className="text-slate-400">Seq:</span> {ts.seq}
+                          <span className="text-slate-400">Seq:</span> {ts.operation_no}
                         </div>
                         <div>
                           <span className="text-slate-400">By:</span> {ts.full_name}
@@ -415,7 +415,7 @@ const ProcessControlPage = () => {
                 <div className="flex-1 min-w-0">
                   <div className="font-bold">{selectedCategoryName}</div>
                   <div className="text-brand-200 text-[10px] truncate">
-                    {selectedTimesheet?.production_order} — {selectedTimesheet?.operation_text}
+                    {selectedTimesheet?.order_no} — {selectedTimesheet?.operation_text}
                   </div>
                 </div>
                 <span className="text-[10px] bg-brand-500 px-2 py-0.5 rounded">
