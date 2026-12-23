@@ -93,8 +93,8 @@ jobs:
           ## IEMS ${TAG}
 
           ### Container Images (GHCR)
-          - \`ghcr.io/${OWNER_LOWER}/iems-api:${TAG}\`
-          - \`ghcr.io/${OWNER_LOWER}/iems-web:${TAG}\`
+          - \`ghcr.io/${OWNER_LOWER}/iems-api:${TAG#v}\`
+          - \`ghcr.io/${OWNER_LOWER}/iems-web:${TAG#v}\`
 
           ### Verification
           Verify the source archive integrity using the attached \`SHA256SUMS.txt\`:
