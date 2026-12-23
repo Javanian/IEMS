@@ -7,6 +7,9 @@ import App from './App.jsx';
 import { RouterProvider } from 'react-router-dom';
 import router from './router';
 import { loadConfig } from './config/loadConfig';
+import { reportRefusedWrites } from './rbac/refusedWrites';
+
+reportRefusedWrites();
 
 const root = createRoot(document.getElementById('root'));
 
