@@ -1138,6 +1138,7 @@ function OperationsHubPage() {
   }, [kpi, machineAvgPct, productiveDelta]);
 
   const handleLogout = useCallback(() => {
+    fetch(`${API_BASE}/auth/logout`, { method: 'POST' }).catch(() => {});
     sessionStorage.removeItem('isVerified');
     sessionStorage.removeItem('authUser');
     setAuthUser(null);

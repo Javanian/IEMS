@@ -48,6 +48,7 @@ import {
   updateBufferPriorities,
 } from '../../services/machineTrackingService';
 import { goBackOrFallback } from '../../utils/navigation';
+import { localDate } from '../../utils/localDate';
 
 const BUFFER_TYPES = [
   {
@@ -1000,7 +1001,7 @@ export default function BufferTransactionPage() {
               ...row,
               is_finished: true,
               status: 'FINISH',
-              finish_date: new Date().toISOString().slice(0, 10),
+              finish_date: localDate(),
             }
           : row
       )
@@ -1012,7 +1013,7 @@ export default function BufferTransactionPage() {
             ...prev,
             is_finished: true,
             status: 'FINISH',
-            finish_date: new Date().toISOString().slice(0, 10),
+            finish_date: localDate(),
           }
         : prev
     );

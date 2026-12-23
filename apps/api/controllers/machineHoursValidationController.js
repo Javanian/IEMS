@@ -1,19 +1,16 @@
 const db = global.pool || require('../db');
+const { localDate } = require('../utils/localDate');
 
 const PLANT_CODE = process.env.PLANT_CODE || '';
 
 const DEFAULT_DAYS = 7;
 const MAX_LIMIT = 1000;
 
-function dateOnly(date) {
-  return date.toISOString().slice(0, 10);
-}
-
 function defaultRange() {
   const end = new Date();
   const start = new Date(end);
   start.setDate(start.getDate() - DEFAULT_DAYS);
-  return { start: dateOnly(start), end: dateOnly(end) };
+  return { start: localDate(start), end: localDate(end) };
 }
 
 function normalizeRange(query) {

@@ -13,6 +13,7 @@ import {
   UserX,
   X,
 } from 'lucide-react';
+import { localDate } from '../../utils/localDate';
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
 
@@ -512,8 +513,8 @@ function DrillPanel({ sel, cell, onClose, onChanged }) {
 }
 
 export default function MachineHoursMatrix() {
-  const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
-  const weekAgo = useMemo(() => new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10), []);
+  const today = useMemo(() => localDate(), []);
+  const weekAgo = useMemo(() => localDate(new Date(Date.now() - 6 * 86400000)), []);
   const [from, setFrom] = useState(weekAgo);
   const [to, setTo] = useState(today);
   const [matrix, setMatrix] = useState(null);
@@ -547,7 +548,7 @@ export default function MachineHoursMatrix() {
   }, [fetchMatrix]);
 
   const preset = (days) => {
-    setFrom(new Date(Date.now() - (days - 1) * 86400000).toISOString().slice(0, 10));
+    setFrom(localDate(new Date(Date.now() - (days - 1) * 86400000)));
     setTo(today);
   };
 

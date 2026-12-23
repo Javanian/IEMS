@@ -4,6 +4,7 @@ const db = global.pool || require("../db");
 
 const { Parser } = require('json2csv');
 const ExcelJS = require('exceljs');
+const { localDate } = require('../utils/localDate');
 
 
 
@@ -1026,8 +1027,8 @@ exports.validationStats = async (req, res) => {
       const now = new Date();
       const thirtyDaysAgo = new Date(now);
       thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-      start = thirtyDaysAgo.toISOString().split('T')[0];
-      end = now.toISOString().split('T')[0];
+      start = localDate(thirtyDaysAgo);
+      end = localDate(now);
     }
 
     // Build WHERE clause — range predicate (SARGable, uses idx_ts_longdate_checkin)
@@ -1138,8 +1139,8 @@ exports.validationGroupRecords = async (req, res) => {
       const now = new Date();
       const thirtyDaysAgo = new Date(now);
       thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-      start = thirtyDaysAgo.toISOString().split('T')[0];
-      end = now.toISOString().split('T')[0];
+      start = localDate(thirtyDaysAgo);
+      end = localDate(now);
     }
 
     // Build WHERE conditions dengan optional search

@@ -15,8 +15,8 @@
     "acceptance",
     "traceability"
   ],
-  "author": "IEMS Architecture Team",
-  "license": "UNLICENSED",
+  "author": "Teesan",
+  "license": "MIT",
   "private": true,
   "engines": {
     "node": ">=18.0.0"

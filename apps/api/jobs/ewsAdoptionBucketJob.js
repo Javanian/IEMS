@@ -1,4 +1,5 @@
-const { Pool, types } = require('pg');
+const { types } = require('pg');
+const { createPool } = require('../config/pgPool');
 require('../config/loadEnv');
 const { resolveTimezone } = require('../config/timezone');
 
@@ -30,7 +31,7 @@ const POOL_MAX = Math.max(3, Number.isFinite(requestedPoolMax) ? requestedPoolMa
 const ADOPTION_SOURCE =
   String(process.env.EWS_ADOPTION_SOURCE || 'machine').toLowerCase() === 'all' ? 'all' : 'machine';
 
-const pool = new Pool({
+const pool = createPool({
   host: process.env.DB_HOST,
   port: Number.parseInt(process.env.DB_PORT || '5432', 10),
   database: process.env.DB_NAME,

@@ -26,32 +26,18 @@ export default defineConfig(({ mode }) => {
           orientation: 'portrait',
           scope: '/',
           start_url: '/',
-          icons: [
-            {
-              src: 'pwa-192x192.png',
-              sizes: '192x192',
-              type: 'image/png',
-            },
-            {
-              src: 'pwa-512x512.png',
-              sizes: '512x512',
-              type: 'image/png',
-            },
-            {
-              src: 'pwa-512x512.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'any maskable',
-            },
-          ],
+          icons: [{ src: 'brand-logo.svg', sizes: 'any', type: 'image/svg+xml' }],
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
           maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
           runtimeCaching: [
             {
+              // Who is logged in has to come from the API, never from this cache.
               urlPattern: ({ url }) =>
-                url.pathname.startsWith('/api/') && url.pathname !== '/api/ews/stream',
+                url.pathname.startsWith('/api/') &&
+                !url.pathname.startsWith('/api/auth/') &&
+                url.pathname !== '/api/ews/stream',
               handler: 'NetworkFirst',
               options: {
                 cacheName: 'api-cache',

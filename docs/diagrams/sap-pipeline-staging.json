@@ -9,7 +9,7 @@
     "repository": {
       "url": "git@github.com:Javanian/IEMS.git",
       "link_mode": "local-only",
-      "revision": "c4c2e4197ccda3b31e9c29809ee1bd834e463231"
+      "revision": "54e214d60c2850016ad9a91ee45e3818a2cac226"
     }
   },
   "components": [
@@ -243,8 +243,8 @@
         },
         {
           "path": "docker-compose.yml",
-          "line": 227,
-          "end_line": 237,
+          "line": 229,
+          "end_line": 239,
           "label": "sap-stage-worker"
         }
       ]

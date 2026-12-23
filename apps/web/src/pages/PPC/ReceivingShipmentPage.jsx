@@ -20,10 +20,11 @@ import {
   Truck,
   X,
 } from 'lucide-react';
+import { localDate } from '../../utils/localDate';
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
 
-const today = new Date().toISOString().slice(0, 10);
+const today = localDate();
 
 function readAuthUser() {
   try {

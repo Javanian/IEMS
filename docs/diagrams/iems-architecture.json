@@ -9,7 +9,7 @@
     "repository": {
       "url": "git@github.com:Javanian/IEMS.git",
       "link_mode": "local-only",
-      "revision": "172ea7242ceb8cb19a3dd719e943e5524b7d0e71"
+      "revision": "54e214d60c2850016ad9a91ee45e3818a2cac226"
     }
   },
   "components": [
@@ -61,7 +61,7 @@
       "id": "web",
       "type": "frontend",
       "label": "React PWA",
-      "sublabel": "offline-first web app",
+      "sublabel": "installable web app",
       "pos": [
         260,
         120
@@ -100,8 +100,8 @@
       "sources": [
         {
           "path": "apps/api/server.js",
-          "line": 242,
-          "end_line": 242,
+          "line": 247,
+          "end_line": 247,
           "label": "listen"
         },
         {
@@ -127,8 +127,8 @@
       "sources": [
         {
           "path": "docker-compose.yml",
-          "line": 115,
-          "end_line": 116
+          "line": 117,
+          "end_line": 118
         },
         {
           "path": "docker-compose.yml",
@@ -175,8 +175,8 @@
       "sources": [
         {
           "path": "docker-compose.yml",
-          "line": 140,
-          "end_line": 144,
+          "line": 142,
+          "end_line": 146,
           "label": "ews-snapshot-job"
         },
         {
@@ -187,8 +187,8 @@
         },
         {
           "path": "docker-compose.yml",
-          "line": 415,
-          "end_line": 419,
+          "line": 417,
+          "end_line": 421,
           "label": "ews-tts-worker"
         }
       ]
@@ -237,8 +237,8 @@
         },
         {
           "path": "docker-compose.yml",
-          "line": 342,
-          "end_line": 347,
+          "line": 344,
+          "end_line": 349,
           "label": "machine-ping-worker"
         }
       ]
@@ -524,7 +524,7 @@
       "title": "Per plant",
       "items": [
         "Each plant runs its own Compose stack on the factory LAN",
-        "Fonts and assets are bundled, so the app works offline"
+        "Fonts and assets are bundled, so the app needs no internet access"
       ]
     },
     {

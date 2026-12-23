@@ -26,7 +26,8 @@ console.log('Plant ID:', process.env.PLANT_CODE);
 console.log('Port:', process.env.PORT || 3001);
 console.log('================================');
 
-const { Pool, types } = require('pg');
+const { types } = require('pg');
+const { createPool } = require('./config/pgPool');
 
 types.setTypeParser(1082, (str) => str);
 types.setTypeParser(1114, (str) => str);
@@ -66,7 +67,7 @@ function createPgPool({
     );
   }
 
-  return new Pool({
+  return createPool({
     host,
     port: parseInt(port, 10) || 5432,
     database: process.env.DB_NAME,
@@ -162,10 +163,14 @@ if (process.env.DRAWINGS_PATH) {
   console.log('📐 Drawings path:', process.env.DRAWINGS_PATH);
 }
 
+app.use(require('./rbac/session').attachUser);
+
 const rbacGuard = require('./rbac/rbacGuard');
 app.use(rbacGuard);
 console.log(
-  `🔒 RBAC guard: ${rbacGuard.ENFORCE ? 'ENFORCING' : 'log-only (set RBAC_ENFORCE=1 to enforce)'}`
+  rbacGuard.ENFORCE
+    ? '🔒 RBAC guard: refuses writes without a login or permission'
+    : '⚠️  RBAC guard: only logs what it would refuse (RBAC_ENFORCE=0)'
 );
 
 app.use('/sow', require('./routes/sow'));

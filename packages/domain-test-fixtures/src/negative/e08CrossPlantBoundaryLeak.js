@@ -31,7 +31,7 @@ const e08NegativeFixture = {
     attachment_plant_b: {
       id: 'ATT-CONF-BPN-99',
       plant_id: 'PLANT-BPN',
-      filename: 'KPC-Teardown-Analysis-Proprietary.pdf'
+      filename: 'CTB-Teardown-Analysis-Proprietary.pdf'
     }
   },
 

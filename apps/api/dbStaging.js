@@ -1,4 +1,4 @@
-const { Pool } = require("pg");
+const { createPool } = require("./config/pgPool");
 
 const env = process.env;
 
@@ -21,6 +21,6 @@ const config = {
   ssl: isRemote ? { rejectUnauthorized: false } : undefined,
 };
 
-const sapPool = new Pool(config);
+const sapPool = createPool(config);
 
 module.exports = sapPool;

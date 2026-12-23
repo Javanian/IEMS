@@ -22,8 +22,10 @@ const PERMISSION_MATRIX = {
     timesheet_validation: LEVELS.FULL_ACCESS,
     machine_hours: LEVELS.FULL_ACCESS,
     roster_operator: LEVELS.FULL_ACCESS,
+    roster_foreman_team: LEVELS.FULL_ACCESS,
     manage_users: LEVELS.NO_ACCESS,
     ms_project_admin: LEVELS.NO_ACCESS,
+    config_rules: LEVELS.NO_ACCESS,
   },
 
   foreman: {
@@ -33,8 +35,11 @@ const PERMISSION_MATRIX = {
     timesheet_validation: LEVELS.FULL_ACCESS,
     machine_hours: LEVELS.FULL_ACCESS,
     roster_operator: LEVELS.FULL_ACCESS,
+    roster_foreman_team: LEVELS.FULL_ACCESS,
+    consumable_control: LEVELS.FULL_ACCESS,
     manage_users: LEVELS.NO_ACCESS,
     ms_project_admin: LEVELS.NO_ACCESS,
+    config_rules: LEVELS.NO_ACCESS,
   },
 
   warehouse: {

@@ -20,8 +20,8 @@ export function scoped({ evaluate, wait }) {
   }
   const button = (scope, text) => `(()=>{const f=document.querySelector(${js(scope)});return f?[...f.querySelectorAll('button')].find(b=>b.textContent.trim()===${js(text)}):null})()`;
   async function clickIn(scope, text) {
-    await wait(`(()=>{const b=${button(scope, text)};return Boolean(b&&!b.disabled)})()`, `${scope} enabled button ${text}`);
-    assert.equal(await evaluate(`(()=>{const b=${button(scope, text)};if(!b||b.disabled)return false;b.click();return true})()`), true);
+    // Look and click in one step: between two calls the page can reload and disable the button.
+    await wait(`(()=>{const b=${button(scope, text)};if(!b||b.disabled)return false;b.click();return true})()`, `${scope} enabled button ${text}`);
   }
   // A disabled control must explain itself through aria-describedby.
   async function disabledReason(scope, text) {
@@ -30,8 +30,7 @@ export function scoped({ evaluate, wait }) {
   }
   const link = (scope, text) => `(()=>{const f=document.querySelector(${js(scope)});return f?[...f.querySelectorAll('a')].find(a=>a.textContent.trim()===${js(text)}):null})()`;
   async function clickLink(scope, text) {
-    await wait(`Boolean(${link(scope, text)})`, `${scope} link ${text}`);
-    assert.equal(await evaluate(`(()=>{const a=${link(scope, text)};if(!a)return false;a.click();return true})()`), true);
+    await wait(`(()=>{const a=${link(scope, text)};if(!a)return false;a.click();return true})()`, `${scope} link ${text}`);
   }
   const text = () => evaluate('document.body.innerText');
   return { fillIn, clickIn, clickLink, disabledReason, text };

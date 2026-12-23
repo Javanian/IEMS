@@ -13,7 +13,7 @@ test('E02 - Customer Asset Repair Scenario and Rejection Variant', async (t) => 
   await t.test('Customer asset ownership is preserved and non-inventory', () => {
     const asset = e02RepairFixture.customer_asset;
     assert.equal(asset.ownership_type, 'CUSTOMER_OWNED');
-    assert.equal(asset.owner_party_id, 'PRT-CUST-KPC');
+    assert.equal(asset.owner_party_id, 'PRT-CUST-CTB');
     assert.equal(asset.serial_no, '793D-SUSP-B2199');
   });
 

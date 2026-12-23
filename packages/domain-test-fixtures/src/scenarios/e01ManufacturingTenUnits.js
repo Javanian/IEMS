@@ -486,7 +486,7 @@ const e01ManufacturingFixture = {
       shipment_mode: 'MANUFACTURED_DELIVERY',
       dispatched_at: '2026-05-04T07:00:00Z',
       status: 'DELIVERED',
-      transporter: 'PT Samudera Logistik Indonesia',
+      transporter: 'PT Contoh Logistik Indonesia',
       consignment_note: 'SLI-BPN-99201',
       lines: [
         {
@@ -513,7 +513,7 @@ const e01ManufacturingFixture = {
       proof_of_delivery: {
         pod_id: 'POD-2026-0041',
         delivered_at: '2026-05-08T14:20:00Z',
-        receiver_name: 'Budi Santoso (Warehouse Supervisor Sangatta)',
+        receiver_name: 'Budi Santoso (Warehouse Supervisor Samarinda)',
         receiver_badge: 'NMR-WH-884',
         status: 'SIGNED_AND_CONFIRMED'
       }
@@ -528,7 +528,7 @@ const e01ManufacturingFixture = {
       shipment_mode: 'MANUFACTURED_DELIVERY',
       dispatched_at: '2026-05-12T07:30:00Z',
       status: 'DELIVERED',
-      transporter: 'PT Samudera Logistik Indonesia',
+      transporter: 'PT Contoh Logistik Indonesia',
       consignment_note: 'SLI-BPN-99285',
       lines: [
         {
@@ -553,7 +553,7 @@ const e01ManufacturingFixture = {
       proof_of_delivery: {
         pod_id: 'POD-2026-0042',
         delivered_at: '2026-05-16T10:15:00Z',
-        receiver_name: 'Budi Santoso (Warehouse Supervisor Sangatta)',
+        receiver_name: 'Budi Santoso (Warehouse Supervisor Samarinda)',
         receiver_badge: 'NMR-WH-884',
         status: 'SIGNED_AND_CONFIRMED'
       }

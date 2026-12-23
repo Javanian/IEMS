@@ -19,6 +19,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useCan, authHeaders } from '../../rbac';
 import { useSowDraft } from '../../features/sow/useSowDraft';
+import { localDate } from '../../utils/localDate';
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
@@ -123,7 +124,6 @@ function subcontTooltip(mark) {
 
 const INPUT_CLS = `w-full rounded border border-slate-200 px-2 py-1 outline-none focus:border-brand-600 text-xs`;
 const SELECT_CLS = `w-full rounded border border-slate-200 px-2 py-1 outline-none focus:border-brand-600 appearance-none cursor-pointer bg-white text-xs truncate pr-6`;
-const todayDate = () => new Date().toISOString().slice(0, 10);
 
 const SelectWrapper = ({ children }) => (
   <div className="relative">
@@ -146,7 +146,7 @@ export default function SowHistoryPage() {
   const [loading, setLoading] = useState(false);
   const [showExportPanel, setShowExportPanel] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const [exportRange, setExportRange] = useState({ start: todayDate(), end: todayDate() });
+  const [exportRange, setExportRange] = useState({ start: localDate(), end: localDate() });
   const [exportMode, setExportMode] = useState('range');
   const [exportIdent, setExportIdent] = useState('');
   const [showEditor, setShowEditor] = useState(false);

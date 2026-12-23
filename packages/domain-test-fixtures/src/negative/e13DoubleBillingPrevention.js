@@ -52,7 +52,7 @@ const e13NegativeFixture = {
     name: 'Attempt to apply prepayment deposit twice after balance is exhausted',
     prepayment: {
       id: 'PRPAY-2026-055',
-      customer_party_id: 'PRT-CUST-KPC',
+      customer_party_id: 'PRT-CUST-CTB',
       initial_amount: '3000.00',
       already_applied_amount: '3000.00',
       remaining_balance: '0.00',

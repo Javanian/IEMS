@@ -1,4 +1,6 @@
 const db = global.pool || require('../db');
+const { resolveTimezone } = require('../config/timezone');
+const { nfcIdVariants } = require('../utils/nfcId');
 
 const clampLimit = (value, fallback = 200, max = 1000) => {
   if (
@@ -260,16 +262,13 @@ exports.controls = {
         operation_no,
         machineid,
         workcenter,
-        validation_status,
-        validation_date,
-        validation_by,
         tsnumber,
       } = req.body;
       const result = await db.query(
         `INSERT INTO processcontroldata
           (emp_sn, full_name, production_order, crn_id, operation_text, operation_no, machineid,
-           workcenter, validation_status, validation_date, validation_by, tsnumber)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
+           workcenter, tsnumber)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
         [
           emp_sn,
           full_name,
@@ -279,9 +278,6 @@ exports.controls = {
           operation_no,
           machineid,
           workcenter,
-          validation_status,
-          validation_date,
-          validation_by,
           tsnumber,
         ]
       );
@@ -291,10 +287,24 @@ exports.controls = {
     }
   },
 
+  // The terminal has no login. The name comes from the foreman's card, not from the request.
   validate: async (req, res) => {
     try {
       const { id } = req.params;
-      const { validation_by, validation_status } = req.body;
+      const { nfcid, validation_status } = req.body;
+      const { rows: cards } = await db.query(
+        `SELECT full_name, roles
+           FROM usernfc
+          WHERE nfcid = ANY($1::text[])
+            AND (inactive_from IS NULL OR inactive_from > (now() AT TIME ZONE $2)::date)`,
+        [nfcIdVariants(nfcid), resolveTimezone()]
+      );
+      if (cards.length !== 1 || cards[0].roles !== 'FOREMAN') {
+        return res
+          .status(403)
+          .json({ error: 'Only a foreman can accept or reject. Tap a foreman card first.' });
+      }
+
       const result = await db.query(
         `UPDATE processcontroldata
          SET validation_status = $1,
@@ -302,7 +312,7 @@ exports.controls = {
              validation_date = NOW()
          WHERE id_processcontroldata = $3
          RETURNING *`,
-        [validation_status, validation_by, id]
+        [validation_status, cards[0].full_name, id]
       );
       res.json(result.rows[0]);
     } catch (err) {

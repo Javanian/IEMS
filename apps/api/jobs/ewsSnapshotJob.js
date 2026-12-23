@@ -1,4 +1,5 @@
-const { Pool, types } = require('pg');
+const { types } = require('pg');
+const { createPool } = require('../config/pgPool');
 require('../config/loadEnv');
 const { resolveTimezone } = require('../config/timezone');
 
@@ -24,7 +25,7 @@ const STATEMENT_TIMEOUT_MS = Number.parseInt(
 const requestedPoolMax = Number.parseInt(process.env.EWS_JOB_DB_POOL_MAX || '4', 10);
 const POOL_MAX = Math.max(4, Number.isFinite(requestedPoolMax) ? requestedPoolMax : 4);
 
-const pool = new Pool({
+const pool = createPool({
   host: process.env.DB_HOST,
   port: Number.parseInt(process.env.DB_PORT || '5432', 10),
   database: process.env.DB_NAME,

@@ -62,7 +62,8 @@ export async function wmsJourney({db,call,wait,click,fill,evaluate,screenshot,ch
   assert.equal(final.quantity,'5.000000');assert.equal(final.availableQuantity,'3.75');assert.equal(final.reservedQuantity,'0');assert.equal(final.binId,bin._id);
   const allMoves=await db.collection('warehouseMovements').find({receiptId:id}).toArray();assert.deepEqual(allMoves.map(m=>m.kind).sort(),['RECEIVE','QC_RELEASE','PUTAWAY','TRANSFER','COUNT','COUNT','COUNT','COUNT'].sort());
   assert.equal(allMoves.find(m=>m.kind==='TRANSFER').from,'W4B-SOURCE');assert.equal(allMoves.find(m=>m.kind==='TRANSFER').to,'W4B-A');
-  await call('Emulation.setDeviceMetricsOverride',{width:375,height:350,deviceScaleFactor:1,mobile:true});
+  // The CSS rules for small screens apply one frame after the page is resized.
+  await call('Emulation.setDeviceMetricsOverride',{width:375,height:350,deviceScaleFactor:1,mobile:true});await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
   await evaluate(`(()=>{const f=[...document.querySelectorAll('form')].find(f=>f.querySelector('h2')?.textContent==='Record absolute count');const x=f.querySelector('[name=reason]');x.focus();x.scrollIntoView({block:'center'});})()`);
   assert.equal(await evaluate(`(()=>{const r=document.activeElement.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()`),true);await screenshot('wave4b-wms-reduced-viewport-focus');
   await call('Emulation.setDeviceMetricsOverride',{width:375,height:700,deviceScaleFactor:1,mobile:true});

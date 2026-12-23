@@ -4,6 +4,7 @@ const db = global.pool || require('../db');
 const { effectiveMap } = require('../rbac/effective');
 const { FEATURE_IDS, FEATURE_ID_SET } = require('../rbac/features');
 const { LEVELS } = require('../rbac/permissionMatrix');
+const { startSession, endSession } = require('../rbac/session');
 
 function sha256Password(password) {
   return `sha256$${crypto
@@ -47,14 +48,19 @@ async function verifyPassword(password, storedHash) {
 }
 
 function isAdministratorRequest(req) {
-  const role = String(req.headers['x-user-role'] || req.body?.requesterRole || '')
-    .trim()
-    .toLowerCase();
-  return role === 'administrator';
+  return (
+    String(req.user?.roles || '')
+      .trim()
+      .toLowerCase() === 'administrator'
+  );
 }
 
 function rejectNonAdministrator(req, res) {
   if (isAdministratorRequest(req)) return false;
+  if (!req.user) {
+    res.status(401).json({ success: false, error: 'Log in again to manage users' });
+    return true;
+  }
   res.status(403).json({
     success: false,
     error: 'Hanya administrator yang boleh manage users',
@@ -104,11 +110,13 @@ exports.login = async (req, res) => {
           'UPDATE public.users SET password_hash = $1, updated_at = now() WHERE id = $2',
           [upgraded, user.id]
         );
+        user.password_hash = upgraded;
       } catch (upErr) {
         console.error('password lazy-upgrade failed for user id', user.id, '-', upErr.message);
       }
     }
 
+    startSession(req, res, user);
     return res.json({
       success: true,
       user: {
@@ -125,6 +133,11 @@ exports.login = async (req, res) => {
       error: 'Gagal login',
     });
   }
+};
+
+exports.logout = (req, res) => {
+  endSession(req, res);
+  return res.json({ success: true });
 };
 
 exports.changePassword = async (req, res) => {
@@ -173,14 +186,17 @@ exports.changePassword = async (req, res) => {
       });
     }
 
+    const newHash = await hashPassword(newPassword);
     await db.query(
       `
         UPDATE public.users
         SET password_hash = $1, updated_at = now()
         WHERE id = $2
       `,
-      [await hashPassword(newPassword), user.id]
+      [newHash, user.id]
     );
+    // The new password ended every session of this user. Keep the one that set it.
+    if (req.user?.id === user.id) startSession(req, res, { id: user.id, password_hash: newHash });
 
     return res.json({
       success: true,
@@ -315,10 +331,11 @@ exports.updateUser = async (req, res) => {
       });
     }
 
-    const params = password
-      ? [username, name, roles, await hashPassword(password), id]
+    const newHash = password ? await hashPassword(password) : null;
+    const params = newHash
+      ? [username, name, roles, newHash, id]
       : [username, name, roles, id];
-    const sql = password
+    const sql = newHash
       ? `
           UPDATE public.users
           SET username = $1, name = $2, role = $3, roles = $3, password_hash = $4, updated_at = now()
@@ -339,6 +356,7 @@ exports.updateUser = async (req, res) => {
         error: 'User tidak ditemukan',
       });
     }
+    if (newHash && req.user.id === id) startSession(req, res, { id, password_hash: newHash });
 
     return res.json({
       success: true,
@@ -485,13 +503,16 @@ exports.updateUserPermissions = async (req, res) => {
 };
 
 exports.getMyPermissions = async (req, res) => {
+  if (req.sessionUnchecked) {
+    return res.status(503).json({ success: false, error: 'Could not check who is logged in. Try again.' });
+  }
   const userId = parseInt(req.headers['x-user-id'], 10);
   const role = String(req.headers['x-user-role'] || '').trim();
   try {
     const map = await effectiveMap(Number.isInteger(userId) ? userId : null, role, FEATURE_IDS);
     const flat = {};
     for (const [f, v] of Object.entries(map)) flat[f] = v.effective;
-    return res.json({ success: true, role, permissions: flat });
+    return res.json({ success: true, user: req.user, role, permissions: flat });
   } catch (err) {
     console.error('auth getMyPermissions error:', err);
     return res.status(500).json({ success: false, error: 'Gagal ambil permission' });

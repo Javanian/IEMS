@@ -14,16 +14,13 @@ import OnTimeChart from '../components/dashboard/OnTimeChart';
 import ProgressHistogramChart from '../components/dashboard/ProgressHistogramChart';
 import ValidationRateChart from '../components/dashboard/ValidationRateChart';
 import OperatorHeatmap from '../components/dashboard/OperatorHeatmap';
-
-function toDateStr(date) {
-  return date.toISOString().slice(0, 10);
-}
+import { localDate } from '../utils/localDate';
 
 function defaultFilters() {
   const to = new Date();
   const from = new Date();
   from.setDate(from.getDate() - 30);
-  return { from: toDateStr(from), to: toDateStr(to), workcenter: 'all' };
+  return { from: localDate(from), to: localDate(to), workcenter: 'all' };
 }
 
 export default function DashboardPage() {

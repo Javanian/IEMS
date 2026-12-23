@@ -19,7 +19,7 @@
     "manufacturing"
   ],
   "author": "Teesan",
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
     "@node-rs/argon2": "^2.0.2",
     "compression": "^1.8.1",

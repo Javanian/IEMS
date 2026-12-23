@@ -4,18 +4,9 @@
 
 ## Work areas
 
-| Branch | Scope | Current state |
-| --- | --- | --- |
-| `feat/customer-service-preview` | Complaint tickets, operator handoff and gated messaging previews | Implementation in draft PR #1 |
-| `feat/crm-order-management` | CRM stages, inquiries, quotes and sales order workflow | Prepared from `main`; no new implementation commits |
-| `feat/mes-shopfloor-quality` | Work orders, shop-floor execution, quality and rework | Prepared from `main`; no new implementation commits |
-| `feat/warehouse-procurement` | Inventory, reservations, PR/PO and receiving | Prepared from `main`; no new implementation commits |
-| `feat/data-platform-pipelines` | Ingestion, streaming, dbt models and data quality | Prepared from `main`; no new implementation commits |
-| `feat/ai-rag-assistant` | Scoped retrieval, order assistance and agent evaluation | Prepared from `main`; no new implementation commits |
-| `infra/local-deployment` | Local deployment, Terraform configuration and operational verification | Prepared from `main`; no new implementation commits |
-| `chore/repository-governance` | Branch policy and contribution guidance | This policy change |
+The [open pull requests](https://github.com/Javanian/IEMS/pulls) show what is in progress. This page lists no branches, because such a list is out of date after the next merge.
 
-These scopes are work assignments, not completion claims. Split large work areas into smaller task branches when implementation starts. Keep shared contracts in separate, reviewable changes and merge dependencies before dependent PRs. Refresh inactive branches from the current baseline before starting work. Delete merged branches once their work is complete; branch count is not a progress metric.
+Split large work areas into smaller task branches when implementation starts. Keep shared contracts in separate, reviewable changes and merge dependencies before dependent PRs. Refresh inactive branches from the current baseline before starting work. Delete merged branches once their work is complete; branch count is not a progress metric.
 
 ## Main protection
 

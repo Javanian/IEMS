@@ -1,5 +1,5 @@
 module.exports = function requireAdmin(req, res, next) {
-  const role = String(req.headers['x-user-role'] || '')
+  const role = String(req.user?.roles || '')
     .trim()
     .toLowerCase();
   if (role === 'administrator' || role === 'admin') return next();
