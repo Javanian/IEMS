@@ -28,6 +28,12 @@ export const FEATURES = {
     module: 'PPC',
     routes: ['/sow-scheduling'],
   },
+  sow_verification: {
+    id: 'sow_verification',
+    label: 'SOW Verification',
+    module: 'PPC',
+    routes: ['/sow-verification'],
+  },
   shift_rules: {
     id: 'shift_rules',
     label: 'Shift Capacity',

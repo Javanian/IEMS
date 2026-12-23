@@ -10,6 +10,7 @@ const FEATURES = [
   { id: 'sow_subcont', label: 'SOW Subcont' },
   { id: 'shift_rules', label: 'Shift Capacity' },
   { id: 'roster_operator', label: 'Roster Operator' },
+  { id: 'roster_foreman_team', label: 'Foreman Team' },
 
   { id: 'bay_scheduling', label: 'Bay Scheduling' },
   { id: 'msproject_mapping', label: 'MS Project Mapping' },
@@ -26,6 +27,7 @@ const FEATURES = [
   { id: 'machine_hours', label: 'Machine Hours' },
   { id: 'nfc_users', label: 'NFC Users' },
   { id: 'sap_log', label: 'SAP Log' },
+  { id: 'config_rules', label: 'Configuration Rules' },
   { id: 'manage_users', label: 'Manage Users' },
 ];
 
