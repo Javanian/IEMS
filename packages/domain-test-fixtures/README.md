@@ -2,6 +2,8 @@
 
 Test data and consistency checks for IEMS manufacturing and repair workflows.
 
+All companies, people, orders and amounts in the fixtures are invented.
+
 The fixtures describe expected business outcomes. Their tests check data relationships, decimal balances and scenario definitions in memory; they do not exercise HTTP endpoints, PostgreSQL locks or production authorization. Passing these tests does not establish that the application enforces the corresponding guards.
 
 ## Scope and Capabilities

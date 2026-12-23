@@ -38,17 +38,17 @@ const e02RepairFixture = {
   scenario_name: 'Customer Asset Repair End-to-End with Teardown, Rework, Deposit Application, Warranty, and Rejection Variant',
   legal_entity_id: 'LE-ID-001',
   plant_id: 'PLANT-BPN',
-  customer_party_id: 'PRT-CUST-KPC',
+  customer_party_id: 'PRT-CUST-CTB',
 
   customer_asset: {
     id: 'AST-CAT-793D-CYL-88412',
     serial_no: '793D-SUSP-B2199',
-    asset_tag: 'KPC-EQP-793D-041-LH',
+    asset_tag: 'CTB-EQP-793D-041-LH',
     description: 'Caterpillar 793D Rear Suspension Cylinder LH',
     manufacturer: 'Caterpillar Inc.',
     model_number: '793D-SUSP-HVY',
     ownership_type: 'CUSTOMER_OWNED',
-    owner_party_id: 'PRT-CUST-KPC',
+    owner_party_id: 'PRT-CUST-CTB',
     current_custody_plant_id: 'PLANT-BPN',
     original_equipment_hours: 14280
   },
@@ -57,7 +57,7 @@ const e02RepairFixture = {
     id: 'CASE-2026-RPR-0055',
     case_number: 'RPR-2026-0055',
     asset_id: 'AST-CAT-793D-CYL-88412',
-    customer_party_id: 'PRT-CUST-KPC',
+    customer_party_id: 'PRT-CUST-CTB',
     intake_plant_id: 'PLANT-BPN',
     intake_date: '2026-05-08T09:00:00Z',
     status: 'COMPLETED',
@@ -76,7 +76,7 @@ const e02RepairFixture = {
         location_id: 'LOC-INTK-01',
         actor_id: 'EMP-0701',
         timestamp: '2026-05-08T09:30:00Z',
-        from_holder: 'PT Kaltim Prima Coal (Mine Delivery Driver)',
+        from_holder: 'PT Contoh Tambang Borneo (Mine Delivery Driver)',
         to_holder: 'PT IEMS Indonesia (Balikpapan Receiving)',
         custody_state: 'IN_CUSTODY_IEMS'
       },
@@ -88,7 +88,7 @@ const e02RepairFixture = {
         actor_id: 'EMP-0705',
         timestamp: '2026-05-31T14:00:00Z',
         from_holder: 'PT IEMS Indonesia (Balikpapan Dispatch)',
-        to_holder: 'PT Kaltim Prima Coal (Sangatta Warehouse Receiving)',
+        to_holder: 'PT Contoh Tambang Borneo (Samarinda Warehouse Receiving)',
         custody_state: 'RETURNED_TO_CUSTOMER'
       }
     ]
@@ -97,9 +97,9 @@ const e02RepairFixture = {
   diagnostic_authorization: {
     id: 'DIAG-AUTH-2026-055',
     case_id: 'CASE-2026-RPR-0055',
-    authorized_by: 'Ir. Bambang Hermanto (KPC Mobile Maintenance Superintendent)',
+    authorized_by: 'Ir. Bambang Hermanto (CTB Mobile Maintenance Superintendent)',
     authorized_at: '2026-05-10T08:30:00Z',
-    customer_po_reference: 'KPC-SRV-2026-0491',
+    customer_po_reference: 'CTB-SRV-2026-0491',
     authorized_scope: 'Complete cylinder teardown, chemical degrease, dimensional laser bore check, MPI crack detection',
     capped_diagnostic_fee: '1200.00',
     currency: 'USD',
@@ -145,7 +145,7 @@ const e02RepairFixture = {
     quotation_number: 'QUO-2026-RPR-0055',
     legal_entity_id: 'LE-ID-001',
     plant_id: 'PLANT-BPN',
-    customer_party_id: 'PRT-CUST-KPC',
+    customer_party_id: 'PRT-CUST-CTB',
     case_id: 'CASE-2026-RPR-0055',
     currency: 'USD',
 
@@ -253,8 +253,8 @@ const e02RepairFixture = {
     id: 'AUTH-SCOPE-2026-055',
     quotation_id: 'QUO-2026-RPR-0055',
     quotation_revision_id: 'QUO-2026-RPR-0055-R2',
-    customer_approval_doc: 'KPC-APPRV-RPR-8812',
-    approved_by: 'Ir. Bambang Hermanto (KPC Mobile Maintenance Superintendent)',
+    customer_approval_doc: 'CTB-APPRV-RPR-8812',
+    approved_by: 'Ir. Bambang Hermanto (CTB Mobile Maintenance Superintendent)',
     approved_at: '2026-05-14T11:20:00Z',
     authorized_net_amount: '9000.00',
     authorized_gross_amount: '9990.00',
@@ -264,8 +264,8 @@ const e02RepairFixture = {
 
   prepayment: {
     id: 'PRPAY-2026-055',
-    customer_party_id: 'PRT-CUST-KPC',
-    payment_reference: 'KPC-WIRE-DEP-20260515',
+    customer_party_id: 'PRT-CUST-CTB',
+    payment_reference: 'CTB-WIRE-DEP-20260515',
     received_at: '2026-05-15T09:10:00Z',
     currency: 'USD',
     initial_amount: '3000.00',
@@ -280,7 +280,7 @@ const e02RepairFixture = {
     order_number: 'SO-2026-RPR-0055',
     legal_entity_id: 'LE-ID-001',
     plant_id: 'PLANT-BPN',
-    customer_party_id: 'PRT-CUST-KPC',
+    customer_party_id: 'PRT-CUST-CTB',
     order_date: '2026-05-15T11:00:00Z',
     order_type: 'REPAIR_SERVICE',
     target_customer_asset_id: 'AST-CAT-793D-CYL-88412',
@@ -420,7 +420,7 @@ const e02RepairFixture = {
     id: 'SHP-2026-RPR-001',
     shipment_number: 'SHP-2026-RPR-001',
     plant_id: 'PLANT-BPN',
-    customer_party_id: 'PRT-CUST-KPC',
+    customer_party_id: 'PRT-CUST-CTB',
     sales_order_id: 'SO-2026-RPR-0055',
     shipment_mode: 'CUSTOMER_ASSET_RETURN',
     dispatched_at: '2026-05-31T14:30:00Z',
@@ -440,8 +440,8 @@ const e02RepairFixture = {
     proof_of_delivery: {
       pod_id: 'POD-2026-RPR-001',
       delivered_at: '2026-06-02T11:00:00Z',
-      receiver_name: 'Agus Salim (KPC Central Workshop Receiving)',
-      receiver_badge: 'KPC-CW-492',
+      receiver_name: 'Agus Salim (CTB Central Workshop Receiving)',
+      receiver_badge: 'CTB-CW-492',
       status: 'CONFIRMED'
     }
   },
@@ -450,7 +450,7 @@ const e02RepairFixture = {
     id: 'INV-2026-RPR-01',
     invoice_number: 'INV-2026-RPR-01',
     legal_entity_id: 'LE-ID-001',
-    customer_party_id: 'PRT-CUST-KPC',
+    customer_party_id: 'PRT-CUST-CTB',
     invoice_type: 'REPAIR_FINAL_BILLING',
     issued_date: '2026-06-03T08:30:00Z',
     due_date: '2026-07-03T23:59:59Z',
@@ -487,8 +487,8 @@ const e02RepairFixture = {
     },
     final_payment: {
       id: 'PAY-2026-RPR-FINAL',
-      payment_reference: 'KPC-WIRE-BAL-20260620',
-      customer_party_id: 'PRT-CUST-KPC',
+      payment_reference: 'CTB-WIRE-BAL-20260620',
+      customer_party_id: 'PRT-CUST-CTB',
       received_at: '2026-06-20T11:15:00Z',
       currency: 'USD',
       amount_received: '6990.00',
@@ -533,7 +533,7 @@ const e02RepairFixture = {
       quotation_id: 'QUO-2026-RPR-0055',
       quotation_revision_id: 'QUO-2026-RPR-0055-R2',
       rejected_at: '2026-05-14T15:00:00Z',
-      rejected_by: 'Ir. Bambang Hermanto (KPC Mobile Maintenance Superintendent)',
+      rejected_by: 'Ir. Bambang Hermanto (CTB Mobile Maintenance Superintendent)',
       rejection_reason: 'Customer decides to retire vehicle fleet section rather than overhaul suspension unit',
       status: 'REJECTED'
     },
@@ -547,7 +547,7 @@ const e02RepairFixture = {
       id: 'INV-2026-DIAG-0056',
       invoice_number: 'INV-2026-DIAG-0056',
       legal_entity_id: 'LE-ID-001',
-      customer_party_id: 'PRT-CUST-KPC',
+      customer_party_id: 'PRT-CUST-CTB',
       invoice_type: 'DIAGNOSTIC_FEE_BILLING',
       issued_date: '2026-05-16T10:00:00Z',
       due_date: '2026-06-15T23:59:59Z',
@@ -577,7 +577,7 @@ const e02RepairFixture = {
     },
     diagnostic_payment: {
       id: 'PAY-2026-DIAG-0056',
-      payment_reference: 'KPC-WIRE-DIAG-20260520',
+      payment_reference: 'CTB-WIRE-DIAG-20260520',
       received_at: '2026-05-20T14:30:00Z',
       currency: 'USD',
       amount_received: '1332.00',
@@ -592,7 +592,7 @@ const e02RepairFixture = {
       id: 'SHP-2026-UNREP-001',
       shipment_number: 'SHP-2026-UNREP-001',
       plant_id: 'PLANT-BPN',
-      customer_party_id: 'PRT-CUST-KPC',
+      customer_party_id: 'PRT-CUST-CTB',
       shipment_mode: 'RETURN_UNREPAIRED',
       dispatched_at: '2026-05-22T08:30:00Z',
       status: 'DELIVERED',
@@ -610,8 +610,8 @@ const e02RepairFixture = {
       proof_of_delivery: {
         pod_id: 'POD-2026-UNREP-001',
         delivered_at: '2026-05-24T16:00:00Z',
-        receiver_name: 'Agus Salim (KPC Central Workshop Receiving)',
-        receiver_badge: 'KPC-CW-492',
+        receiver_name: 'Agus Salim (CTB Central Workshop Receiving)',
+        receiver_badge: 'CTB-CW-492',
         status: 'CONFIRMED'
       },
       final_custody_state: 'RETURNED_UNREPAIRED_TO_CUSTOMER'

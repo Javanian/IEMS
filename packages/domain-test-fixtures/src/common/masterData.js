@@ -212,33 +212,33 @@ const masterData = {
         country: 'ID'
       },
       delivery_address: {
-        street: 'Site Sangatta Coal Terminal, Port Processing Area',
-        city: 'Kutai Timur',
+        street: 'Jl. Contoh No. 4, Coal Terminal',
+        city: 'Samarinda',
         province: 'Kalimantan Timur',
-        postal_code: '75611',
+        postal_code: '75111',
         country: 'ID'
       }
     },
-    'PRT-CUST-KPC': {
-      id: 'PRT-CUST-KPC',
-      code: 'KPC',
-      name: 'PT Kaltim Prima Coal',
+    'PRT-CUST-CTB': {
+      id: 'PRT-CUST-CTB',
+      code: 'CTB',
+      name: 'PT Contoh Tambang Borneo',
       role: 'CUSTOMER',
       tax_id: '01.234.567.8-032.000',
       payment_terms_days: 30,
       currency: 'USD',
       billing_address: {
-        street: 'M1 Building, Mine Operations Complex',
-        city: 'Sangatta',
+        street: 'Jl. Contoh No. 1',
+        city: 'Samarinda',
         province: 'Kalimantan Timur',
-        postal_code: '75611',
+        postal_code: '75111',
         country: 'ID'
       },
       delivery_address: {
-        street: 'Central Workshop West Mine Warehouse 04',
-        city: 'Sangatta',
+        street: 'Jl. Contoh No. 2, Central Workshop Warehouse 04',
+        city: 'Samarinda',
         province: 'Kalimantan Timur',
-        postal_code: '75611',
+        postal_code: '75111',
         country: 'ID'
       }
     },
@@ -257,15 +257,15 @@ const masterData = {
         country: 'ID'
       }
     },
-    'PRT-SUP-PRK': {
-      id: 'PRT-SUP-PRK',
-      code: 'PRK',
-      name: 'PT Parker Hannifin Indonesia',
+    'PRT-SUP-CHI': {
+      id: 'PRT-SUP-CHI',
+      code: 'CHI',
+      name: 'PT Contoh Hidrolik Indonesia',
       role: 'SUPPLIER',
       tax_id: '02.111.222.3-054.000',
       currency: 'USD',
       address: {
-        street: 'Delta Silicon 3 Industrial Park, Jl. Trembesi Blok F21',
+        street: 'Jl. Contoh No. 3',
         city: 'Cikarang Pusat',
         province: 'Jawa Barat',
         postal_code: '17530',
