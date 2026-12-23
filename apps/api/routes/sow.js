@@ -159,7 +159,6 @@ router.get('/datajson', controller.getDataJSON);
 router.get('/mesin/:order', controller.getbymesinid);
 router.get('/csv/', controller.getcsv);
 router.get('/csv/:order_no', controller.getcsvbyid);
-router.get('/search/:order_no/:operation_no', controller.getByCrnAndGroup);
 router.post('/', controller.create);
 router.post('/createex/', controller.createexcel);
 router.post('/upsert', controller.upsert);

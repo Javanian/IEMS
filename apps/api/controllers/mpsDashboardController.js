@@ -297,52 +297,6 @@ async function getLossBreakdown(req, res) {
   }
 }
 
-async function getParetoLoss(req, res) {
-  try {
-    const workcenter = req.query.workcenter || 'all';
-
-    const result = await pool.query(
-      `
-      WITH unproductive_activities AS (
-        SELECT
-          COALESCE(NULLIF(activitytype, ''), 'Unknown') AS activity,
-          ROUND(COALESCE(SUM(duration), 0), 2)::float AS total_hours,
-          COUNT(*)::int AS occurrences
-        FROM timesheet_transaction
-        WHERE longdate_checkin >= CURRENT_DATE - INTERVAL '30 days'
-          AND state_flag != 5
-          AND activitytype IS NOT NULL
-          AND ($1 = 'all' OR workcentercode = $1)
-        GROUP BY activitytype
-      ),
-      ranked AS (
-        SELECT
-          activity,
-          total_hours,
-          occurrences,
-          ROUND(total_hours / NULLIF(SUM(total_hours) OVER (), 0) * 100, 1)::float AS pct,
-          SUM(total_hours) OVER (ORDER BY total_hours DESC)::float AS cumulative,
-          ROUND(
-            SUM(total_hours) OVER (ORDER BY total_hours DESC)
-            / NULLIF(SUM(total_hours) OVER (), 0) * 100, 1
-          )::float AS cumulative_pct
-        FROM unproductive_activities
-      )
-      SELECT * FROM ranked
-      WHERE total_hours > 0
-      ORDER BY total_hours DESC
-      LIMIT 10
-    `,
-      [workcenter]
-    );
-
-    res.json({ data: result.rows, meta: meta() });
-  } catch (err) {
-    console.error('mps-pareto-loss error:', err);
-    res.status(500).json({ error: err.message });
-  }
-}
-
 async function getLeanDistribution(req, res) {
   try {
     const workcenter = req.query.workcenter || 'all';
@@ -576,7 +530,6 @@ module.exports = {
   getOeeSummary,
   getOeeTrend,
   getLossBreakdown,
-  getParetoLoss,
   getLeanDistribution,
   getSnapshot,
 };
