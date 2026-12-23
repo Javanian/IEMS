@@ -50,8 +50,11 @@ export default defineConfig(({ mode }) => {
           maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
           runtimeCaching: [
             {
+              // Who is logged in has to come from the API, never from this cache.
               urlPattern: ({ url }) =>
-                url.pathname.startsWith('/api/') && url.pathname !== '/api/ews/stream',
+                url.pathname.startsWith('/api/') &&
+                !url.pathname.startsWith('/api/auth/') &&
+                url.pathname !== '/api/ews/stream',
               handler: 'NetworkFirst',
               options: {
                 cacheName: 'api-cache',

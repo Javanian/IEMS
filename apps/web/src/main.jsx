@@ -8,6 +8,7 @@ import { RouterProvider } from 'react-router-dom';
 import router from './router';
 import { loadConfig } from './config/loadConfig';
 import { reportRefusedWrites } from './rbac/refusedWrites';
+import { syncLogin } from './rbac/useAuth';
 
 reportRefusedWrites();
 
@@ -16,7 +17,7 @@ const root = createRoot(document.getElementById('root'));
 const portfolioEntry = /^\/portfolio(?:\/|$)/.test(window.location.pathname);
 if (portfolioEntry) {
   root.render(<StrictMode><RouterProvider router={router} /></StrictMode>);
-} else loadConfig()
+} else Promise.all([loadConfig(), syncLogin()])
   .then(() => {
     root.render(
       <StrictMode>

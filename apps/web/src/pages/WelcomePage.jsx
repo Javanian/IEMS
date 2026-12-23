@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import backdrop from "../assets/login-backdrop.svg";
 import brandLogo from "../assets/brand-logo.svg";
+import { isAuthenticated, syncLogin } from "../rbac/useAuth";
 
 const HIGHLIGHTS = [
   { icon: Activity, label: "Live production progress" },
@@ -70,27 +71,11 @@ export default function WelcomePage() {
         throw new Error(payload.error || "Username atau password tidak sesuai");
       }
 
-      sessionStorage.setItem("isVerified", "true");
-      sessionStorage.setItem("authUser", JSON.stringify(payload.user));
-
-      try {
-        const permRes = await fetch(apiUrl("/auth/me/permissions"), {
-          headers: {
-            "x-user-id": String(payload.user?.id || ""),
-            "x-user-role": payload.user?.roles || "",
-          },
-        });
-        const permData = await permRes.json().catch(() => ({}));
-        if (permData?.success && permData.permissions) {
-          sessionStorage.setItem(
-            "authPermissions",
-            JSON.stringify(permData.permissions),
-          );
-        } else {
-          sessionStorage.removeItem("authPermissions");
-        }
-      } catch {
-        sessionStorage.removeItem("authPermissions");
+      await syncLogin();
+      if (!isAuthenticated()) {
+        throw new Error(
+          "The login was not kept. Try again, and check that this browser accepts cookies for this site.",
+        );
       }
       toast.success(
         `Selamat datang, ${payload.user?.name || payload.user?.username || username.trim()}`,
