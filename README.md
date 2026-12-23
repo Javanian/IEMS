@@ -167,7 +167,7 @@ The loop for each piece of work:
 4. **Evidence, not reports.** A task is accepted on a test run, a browser check or a database query against the current tree. An agent saying "done", or an old green CI run, does not count.
 5. **Pull request.** Since 23 October 2026, changes reach `main` only through a PR with the required CI checks. The first ten commits were pushed directly.
 
-New commits made with an agent carry a `Co-Authored-By: Claude` trailer. Older commits on `main` do not have it, so the history does not show which of them an agent wrote: read all of it as agent-assisted. The agent rules for this repository are in [CLAUDE.md](CLAUDE.md), and the workflow is written up in [docs/ai-assisted-development.md](docs/ai-assisted-development.md).
+New commits made with an agent carry a `Co-Authored-By: Claude` trailer. Older commits on `main` do not have it, so the history does not show which of them an agent wrote: read all of it as agent-assisted. Names such as `Backend Integration Engineer` or `CTO` in the history are agent roles, not people. The agent rules for this repository are in [CLAUDE.md](CLAUDE.md), and the workflow is written up in [docs/ai-assisted-development.md](docs/ai-assisted-development.md).
 
 ## Tech stack
 

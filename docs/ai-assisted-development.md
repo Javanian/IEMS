@@ -55,6 +55,8 @@ The result lands through a pull request with five required CI checks (see the [R
 
 New commits an agent wrote carry a `Co-Authored-By: Claude` trailer. Older commits on `main` do not have it, so the history does not show which of them an agent wrote. Read all of it as agent-assisted.
 
+Names such as `Backend Integration Engineer`, `Platform Engineer` or `CTO` in commits and co-author lines are agent roles that ran in Paperclip. They are not people.
+
 ## What this changed
 
 With agents writing the code, my time goes to the parts that decide whether the system is correct: the payroll rules, the failure modes of SAP CPI, the review of evidence. It also means I spend more time writing precise specifications than I used to spend writing code, and the specifications are better for it.
