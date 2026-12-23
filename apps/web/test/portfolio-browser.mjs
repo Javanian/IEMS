@@ -187,7 +187,8 @@ try {
   await screenshot('09-quote-conflict'); await click('Refresh and retry'); await wait(`document.body.innerText.includes('Status: APPROVED')`);
   await click('Record acceptance'); await wait(`document.body.innerText.includes('Status: ACCEPTED')`);
   await click('Convert to sales order'); await wait(`document.body.innerText.includes('Sales order snapshot')`);
-  await wait(`document.querySelector('[data-order-id]')`);
+  // The page shows the order, reloads the quote and shows the order again. Read it after the reload.
+  await wait(`document.body.innerText.includes('Status: CONVERTED')&&document.querySelector('[data-order-id]')`);
   const orderId = await evaluate(`document.querySelector('[data-order-id]').dataset.orderId`);
   const order = await db.collection('salesOrders').findOne({_id:orderId});
   quote = await db.collection('quotes').findOne({_id:quoteId});
