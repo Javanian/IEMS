@@ -374,13 +374,17 @@ const EmployeeGroup = React.memo(
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    if (!hasSapPending) onValidateGroup(group.serialnumber, records);
+                    // The records load when the group opens. Show them before they are validated.
+                    if (isExpanded) onValidateGroup(group.serialnumber, records);
+                    else onToggle(group.serialnumber);
                   }}
-                  disabled={hasSapPending}
+                  disabled={hasSapPending || loadingRecords}
                   title={
                     hasSapPending
                       ? 'Waiting for SAP confirmation…'
-                      : 'Validate all pending in group'
+                      : isExpanded
+                        ? 'Validate all pending in group'
+                        : 'Open the group to see what will be validated'
                   }
                   className="w-9 h-9 flex items-center justify-center rounded-full bg-white/20 hover:bg-white/35 active:scale-95 transition-all duration-150 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
