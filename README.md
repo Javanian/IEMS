@@ -88,7 +88,7 @@ The dashed Kafka paths only run with the `kafka` Compose profile. Each diagram i
 
 ```text
 apps/
-  web/                React 19 + Vite 7 + Tailwind 3 (PWA, works offline)
+  web/                React 19 + Vite 7 + Tailwind 3 (PWA, no internet needed on the plant LAN)
   api/                Node.js / Express REST API for the plant stack
   portfolio-api/      Node.js / Express 5 + MongoDB, commercial and operations preview
   fastapi-msproject/  FastAPI service for MS Project sync
