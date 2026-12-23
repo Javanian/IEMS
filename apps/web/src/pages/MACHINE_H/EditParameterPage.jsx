@@ -192,31 +192,32 @@ const EditParameterPage = () => {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            validation_by: datakaryawan?.full_name || '',
+            nfcid: datakaryawan?.nfcid,
             validation_status: status,
           }),
         }
       );
 
-      if (!response.ok) throw new Error('Gagal validasi');
+      const record = await response.json();
+      if (!response.ok) throw new Error(record.error);
 
       setProcessData((prev) =>
         prev.map((p) =>
           p.id_processcontroldata === selectedProcess.id_processcontroldata
-            ? { ...p, validation_status: status, validation_by: datakaryawan?.full_name }
+            ? { ...p, validation_status: status, validation_by: record.validation_by }
             : p
         )
       );
       setSelectedProcess((prev) => ({
         ...prev,
         validation_status: status,
-        validation_by: datakaryawan?.full_name,
+        validation_by: record.validation_by,
       }));
 
       alert(`Process control ${status}`);
     } catch (err) {
       console.error('Error validating:', err);
-      alert('Gagal validasi data');
+      alert(`Gagal validasi data: ${err.message}`);
     }
   };
 
