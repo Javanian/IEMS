@@ -62,6 +62,10 @@ module.exports = async function rbacGuard(req, res, next) {
     });
   }
 
+  if (req.sessionUnchecked) {
+    return decide(res, next, 503, { error: 'Could not check who is logged in. Try again.' });
+  }
+
   if (!req.user) {
     warn(`${method} ${path} feature=${hit.f} action=${hit.a} no login`);
     return decide(res, next, 401, {

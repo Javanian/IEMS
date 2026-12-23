@@ -258,6 +258,7 @@ Two more workflows test the customer-service preview and the portfolio API with 
 - The Kafka transport has only been tested against a fake SAP server. It has not run in a plant.
 - The plant API is made for a closed factory LAN. Reading needs no login.
 - Shop-floor terminals write without a login. They send the operator's card or employee number, and neither is a secret. They can record work, requests and measurements, but they cannot validate hours or send anything to SAP.
+- Logging out clears the login cookie in that browser only. A stolen copy works until it expires (12 hours after login) or until the password changes.
 - The FastAPI service has no login. Through it, anyone on the LAN can change the planned dates and work center of an operation.
 - Some audit fields (`created_by`, `resolved_by`, `actor`) are still filled in by the web app, so they do not prove who acted.
 - The ETL and SAP workers need real SQL Server, SAP CPI and MS Project endpoints, which are not included.
