@@ -100,8 +100,8 @@
       "sources": [
         {
           "path": "apps/api/server.js",
-          "line": 242,
-          "end_line": 242,
+          "line": 244,
+          "end_line": 244,
           "label": "listen"
         },
         {
@@ -127,8 +127,8 @@
       "sources": [
         {
           "path": "docker-compose.yml",
-          "line": 115,
-          "end_line": 116
+          "line": 117,
+          "end_line": 118
         },
         {
           "path": "docker-compose.yml",
@@ -175,8 +175,8 @@
       "sources": [
         {
           "path": "docker-compose.yml",
-          "line": 140,
-          "end_line": 144,
+          "line": 142,
+          "end_line": 146,
           "label": "ews-snapshot-job"
         },
         {
@@ -187,8 +187,8 @@
         },
         {
           "path": "docker-compose.yml",
-          "line": 415,
-          "end_line": 419,
+          "line": 417,
+          "end_line": 421,
           "label": "ews-tts-worker"
         }
       ]
@@ -237,8 +237,8 @@
         },
         {
           "path": "docker-compose.yml",
-          "line": 342,
-          "end_line": 347,
+          "line": 344,
+          "end_line": 349,
           "label": "machine-ping-worker"
         }
       ]

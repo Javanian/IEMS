@@ -201,7 +201,6 @@ export async function deleteOvertime(id) {
 export async function approveOvertime(id) {
   const response = await request(`/sow-schedule/overtime/${encodeURIComponent(id)}/approve`, {
     method: 'POST',
-    body: JSON.stringify({ currentUser: readAuthUser() }),
   });
   return response.data;
 }

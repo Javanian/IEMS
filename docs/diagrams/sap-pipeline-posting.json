@@ -161,8 +161,8 @@
         },
         {
           "path": "docker-compose.yml",
-          "line": 247,
-          "end_line": 257,
+          "line": 249,
+          "end_line": 259,
           "label": "sap-post-worker"
         }
       ]

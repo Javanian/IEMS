@@ -243,8 +243,8 @@
         },
         {
           "path": "docker-compose.yml",
-          "line": 227,
-          "end_line": 237,
+          "line": 229,
+          "end_line": 239,
           "label": "sap-stage-worker"
         }
       ]

@@ -166,6 +166,8 @@ const MANIFEST = [
 
   { m: 'POST', p: '/dashboard/sap-ops/enqueue', f: 'sap_log', a: W },
   { m: 'POST', p: '/dashboard/sap-ops/post-corrections', f: 'sap_log', a: W },
+  { m: 'POST', p: '/dashboard/sap-staging-exclusion', f: 'sap_log', a: W },
+  { m: 'DELETE', p: '/dashboard/sap-staging-exclusion', f: 'sap_log', a: W },
 
   { m: 'POST', p: '/dashboard/machine-hours-override', f: 'machine_hours', a: W },
 
@@ -196,6 +198,7 @@ const MANIFEST = [
 
 const ALLOWLIST = [
   { m: 'POST', p: '/auth/login' },
+  { m: 'POST', p: '/auth/logout' },
   { m: 'POST', p: '/auth/change-password' },
 
   { m: 'POST', p: '/timesheet' },

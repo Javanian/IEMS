@@ -3,6 +3,7 @@ const router = express.Router();
 const controller = require('../controllers/authController');
 
 router.post('/login', controller.login);
+router.post('/logout', controller.logout);
 router.post('/change-password', controller.changePassword);
 router.get('/users', controller.listUsers);
 router.post('/users', controller.createUser);

@@ -162,6 +162,8 @@ if (process.env.DRAWINGS_PATH) {
   console.log('📐 Drawings path:', process.env.DRAWINGS_PATH);
 }
 
+app.use(require('./rbac/session').attachUser);
+
 const rbacGuard = require('./rbac/rbacGuard');
 app.use(rbacGuard);
 console.log(

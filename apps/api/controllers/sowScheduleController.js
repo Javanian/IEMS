@@ -161,23 +161,11 @@ function buildOvertimeWindow(overtimeDate, startTime, endTime) {
 }
 
 function getRequestUser(req) {
-  const headers = req && req.headers ? req.headers : {};
-  const bodyUser = (req && req.body ? req.body.currentUser || req.body.user : {}) || {};
+  const user = (req && req.user) || {};
   return {
-    id: toInt(headers['x-user-id'], toInt(bodyUser.id, null)),
-    name: normalizeText(
-      headers['x-user-name'] ||
-        bodyUser.name ||
-        bodyUser.username ||
-        (req && req.body ? req.body.requested_by_name : null) ||
-        'web'
-    ),
-    role: normalizeText(
-      headers['x-user-role'] ||
-        bodyUser.roles ||
-        bodyUser.role ||
-        (req && req.body ? req.body.requesterRole : null)
-    ),
+    id: toInt(user.id, null),
+    name: normalizeText(user.name || user.username || 'web'),
+    role: normalizeText(user.roles),
   };
 }
 
@@ -2115,8 +2103,8 @@ async function fetchEffectiveRow(
 function resolveVerifier(req) {
   const user = getRequestUser(req);
   if (user.id === null || user.id === undefined) {
-    const error = new Error('verifier identity is required (missing x-user-id header)');
-    error.status = 400;
+    const error = new Error('Log in to verify an operation');
+    error.status = 401;
     throw error;
   }
   return user;

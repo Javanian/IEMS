@@ -4,6 +4,7 @@ const db = global.pool || require('../db');
 const { effectiveMap } = require('../rbac/effective');
 const { FEATURE_IDS, FEATURE_ID_SET } = require('../rbac/features');
 const { LEVELS } = require('../rbac/permissionMatrix');
+const { startSession, endSession } = require('../rbac/session');
 
 function sha256Password(password) {
   return `sha256$${crypto
@@ -47,14 +48,19 @@ async function verifyPassword(password, storedHash) {
 }
 
 function isAdministratorRequest(req) {
-  const role = String(req.headers['x-user-role'] || req.body?.requesterRole || '')
-    .trim()
-    .toLowerCase();
-  return role === 'administrator';
+  return (
+    String(req.user?.roles || '')
+      .trim()
+      .toLowerCase() === 'administrator'
+  );
 }
 
 function rejectNonAdministrator(req, res) {
   if (isAdministratorRequest(req)) return false;
+  if (!req.user) {
+    res.status(401).json({ success: false, error: 'Log in again to manage users' });
+    return true;
+  }
   res.status(403).json({
     success: false,
     error: 'Hanya administrator yang boleh manage users',
@@ -109,6 +115,7 @@ exports.login = async (req, res) => {
       }
     }
 
+    startSession(req, res, user.id);
     return res.json({
       success: true,
       user: {
@@ -125,6 +132,11 @@ exports.login = async (req, res) => {
       error: 'Gagal login',
     });
   }
+};
+
+exports.logout = (req, res) => {
+  endSession(req, res);
+  return res.json({ success: true });
 };
 
 exports.changePassword = async (req, res) => {

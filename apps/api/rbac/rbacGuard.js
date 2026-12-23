@@ -35,6 +35,10 @@ function decide(res, next, info) {
   if (ENFORCE) return res.status(403).json({ error: 'Forbidden', ...info });
   return next();
 }
+function decideNoLogin(res, next, feature) {
+  if (ENFORCE) return res.status(401).json({ error: 'Log in again', reason: 'login_required', feature });
+  return next();
+}
 
 module.exports = async function rbacGuard(req, res, next) {
   const method = String(req.method || '').toUpperCase();
@@ -49,9 +53,13 @@ module.exports = async function rbacGuard(req, res, next) {
     return decide(res, next, { reason: 'unmapped_write' });
   }
 
+  if (!req.user) {
+    warn(`${method} ${path} feature=${hit.f} action=${hit.a} no login`);
+    return decideNoLogin(res, next, hit.f);
+  }
+
   try {
-    const userId = req.headers['x-user-id'];
-    const role = req.headers['x-user-role'];
+    const { id: userId, roles: role } = req.user;
     if (await isAllowed(userId, role, hit.f, hit.a)) return next();
     warn(
       `${method} ${path} feature=${hit.f} action=${hit.a} role=${role || '-'} user=${userId || '-'}`
