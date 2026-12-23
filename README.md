@@ -40,7 +40,7 @@ I designed and built it alone: database, API, web app, workers, Docker setup and
 | :--- | :--- |
 | Deployment | One Docker Compose stack per plant, 16 services, plus 5 more with the `kafka` profile |
 | Offline | Fonts and icons are bundled and speech is generated on the plant server, so a plant LAN with no internet still works once the voice model is downloaded |
-| Web app | React 19 PWA, 142 JSX components and pages |
+| Web app | React 19 PWA, 141 JSX components and pages |
 | Database | PostgreSQL 15 behind PgBouncer, 101 SQL migrations |
 | Workers | 27 Python scripts for ETL, SAP staging and posting, Kafka relay and voice alerts |
 | Tests | More than 300 JavaScript and 18 Python test cases run in CI; 5 required checks on `main` |
