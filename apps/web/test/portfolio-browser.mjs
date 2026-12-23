@@ -63,8 +63,8 @@ async function wait(expression, label = expression) {
   throw Error(`Timed out: ${label}. Page: ${await evaluate('document.body.innerText')}`);
 }
 async function click(text) {
-  await wait(`[...document.querySelectorAll('button,a')].some(x=>x.textContent.trim()===${JSON.stringify(text)}&&!x.disabled)`);
-  assert.ok(await evaluate(`(()=>{const b=[...document.querySelectorAll('button,a')].find(x=>x.textContent.trim()===${JSON.stringify(text)}&&!x.disabled);if(!b)return false;b.click();return true})()`));
+  // Look and click in one step: between two calls the page can reload and disable the button.
+  await wait(`(()=>{const b=[...document.querySelectorAll('button,a')].find(x=>x.textContent.trim()===${JSON.stringify(text)}&&!x.disabled);if(!b)return false;b.click();return true})()`, `enabled button or link ${text}`);
 }
 async function fill(name, value) {
   await evaluate(`(()=>{const x=document.querySelector('[name="${name}"]');const p=x.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:x.tagName==='SELECT'?HTMLSelectElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(p,'value').set.call(x,${JSON.stringify(value)});x.dispatchEvent(new Event('input',{bubbles:true}));x.dispatchEvent(new Event('change',{bubbles:true}));})()`);
