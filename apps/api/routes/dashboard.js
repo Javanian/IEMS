@@ -37,7 +37,6 @@ router.post('/machine-hours-override', controller.saveMachineHoursOverride);
 router.get('/mps-oee-summary', mpsController.getOeeSummary);
 router.get('/mps-oee-trend', mpsController.getOeeTrend);
 router.get('/mps-loss-breakdown', mpsController.getLossBreakdown);
-router.get('/mps-pareto-loss', mpsController.getParetoLoss);
 router.get('/mps-lean-distribution', mpsController.getLeanDistribution);
 router.get('/mps-snapshot', mpsController.getSnapshot);
 
